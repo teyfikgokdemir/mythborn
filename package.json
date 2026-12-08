@@ -14,7 +14,7 @@
     "seo:audit": "node scripts/seo-verification-audit.mjs",
     "indexnow:submit": "node scripts/indexnow-submit.mjs",
     "audit": "node scripts/contact-page-audit.mjs && node scripts/frequency-prototype-audit.mjs && node scripts/ebced-home-integration-audit.mjs && node scripts/ebced-regression-audit.mjs && node scripts/analytics-privacy-audit.mjs && node scripts/static-check.mjs && node scripts/runtime-config-audit.mjs && node scripts/astrology-regression-audit.mjs && node scripts/home-premium-audit.mjs && node scripts/identity-removal-audit.mjs && node scripts/approved-astrology-restoration-audit.mjs && node scripts/sanctuary-jung-audit.mjs",
-    "check": "npm run audit",
+    "check": "npm run audit && node --test scripts/release-gates.test.mjs && npm run seo:audit",
     "preview": "npm run audit && wrangler deploy --config wrangler.preview.jsonc --name mythborn-preview",
     "deploy": "npm run audit && wrangler deploy",
     "db:create": "wrangler d1 create mythborn-membership",
@@ -30,7 +30,7 @@
     "astronomy-engine": "^2.1.19"
   },
   "devDependencies": {
-    "wrangler": "4.158.0"
+    "wrangler": "4.171.1"
   },
   "overrides": {
     "undici": "7.30.1"

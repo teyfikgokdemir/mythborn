@@ -338,6 +338,15 @@ export default {
       url.pathname=url.pathname.slice(0,-1);
       return Response.redirect(url.toString(),301);
     }
+    // This read-only probe is backed by Cloudflare release metadata, not request input.
+    if(url.pathname==='/api/_release'&&request.method==='GET'&&env.ENVIRONMENT==='production'){
+      const tag=env.VERSION_METADATA?.tag;
+      const validTag=typeof tag==='string'&&/^[a-f0-9]{40}-[0-9]+-[0-9]+$/.test(tag);
+      return Response.json(validTag?{tag}:{error:'Release tag unavailable'},{
+        status:validTag?200:503,
+        headers:{'cache-control':'no-store','x-robots-tag':'noindex'}
+      });
+    }
     if(url.pathname==='/robots.txt')return robotsResponse();
     if(env.ENVIRONMENT==='production'&&isDormantProductionApi(url.pathname))return dormantApiResponse();
 
