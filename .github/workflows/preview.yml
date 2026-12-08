@@ -2,7 +2,7 @@ name: Mythborn Preview
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, ready_for_review, closed]
   workflow_dispatch:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.action != 'closed'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.action != 'closed' && github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -25,15 +25,15 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Run audit
         run: npm run check
@@ -46,6 +46,7 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Preview not deployed::Cloudflare preview credentials are not available for this run."
             {
               echo "## Preview deploy atlandı"
               echo
@@ -56,18 +57,7 @@ jobs:
       - name: Apply preview D1 migrations
         id: preview_d1
         if: steps.credentials.outputs.configured == 'true'
-        continue-on-error: true
         run: npx wrangler d1 migrations apply mythborn-membership-preview --remote --config wrangler.preview.jsonc
-
-      - name: Note unavailable preview D1
-        if: steps.credentials.outputs.configured == 'true' && steps.preview_d1.outcome != 'success'
-        shell: bash
-        run: |
-          {
-            echo "## Preview deploy atlandı"
-            echo
-            echo "Cloudflare kimlik bilgileri mevcut, ancak preview D1 kaynağına erişim doğrulanamadı. Kalite ve güvenlik kontrolleri çalışmaya devam etti; preview deploy yapılmadı."
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Deploy Cloudflare preview
         if: steps.credentials.outputs.configured == 'true' && steps.preview_d1.outcome == 'success'
@@ -119,15 +109,15 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Delete closed PR preview Worker
         shell: bash

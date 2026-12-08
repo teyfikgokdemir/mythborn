@@ -1,4 +1,5 @@
-import worker from '../src/app-router.js';
+import worker from '../src/analytics-router.js';
+import { discoveryPaths, validateDiscovery } from './validate-discovery.mjs';
 import { getRouteHref } from '../src/astrology-platform/layout.js';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -54,8 +55,7 @@ const coreRoutes = [
   '/', '/en', '/gr', '/es', '/ar',
   '/yaklasim', '/en/approach', '/gr/prosegisi', '/es/enfoque', '/ar/al-manhaj',
   '/dogum-haritasi', '/en/birth-chart', '/burclar', '/en/zodiac-signs',
-  '/gokyuzu-takvimi', '/en/sky-calendar', '/transitler', '/en/transits',
-  '/astroloji-sozlugu', '/en/astrology-glossary'
+  '/gokyuzu-takvimi', '/en/sky-calendar'
 ];
 for (const path of coreRoutes) {
   const result = await fetchPath(path);
@@ -68,7 +68,7 @@ for (const path of coreRoutes) {
 }
 
 // All supported locales must have distinct, non-empty localized SEO metadata.
-for (const routeKey of ['calendar', 'retros', 'transits', 'synastry', 'glossary', 'learning', 'horoscopes']) {
+for (const routeKey of ['calendar', 'synastry', 'approach', 'natal', 'zodiac']) {
   const tr = await fetchPath(getRouteHref('tr', routeKey));
   const trTitle = tr.body.match(/<title>([^<]+)<\/title>/)?.[1];
   const trDescription = tr.body.match(/<meta name="description" content="([^"]+)"/)?.[1];
@@ -108,12 +108,30 @@ for (const [path, expectedHeading] of [
   add(result.body.includes('class="seo-faq-item"'), `[Visible FAQ] ${path} is missing visible FAQ items`);
 }
 
-for (const path of ['/.well-known/ai-catalog.json', '/.well-known/agent-manifest.json', '/ai-fact-sheet.json']) {
-  const result = await fetchPath(path);
-  add(result.status === 200, `[AI Discovery] ${path} returned HTTP ${result.status}`);
-  add(result.body.includes('Methodology') || result.body.includes('methodology'), `[AI Discovery] ${path} omits methodology resource`);
-  add(result.body.includes('Birth Chart') || result.body.includes('birth chart'), `[AI Discovery] ${path} omits birth-chart resource`);
+// These former landing pages were intentionally consolidated into related public pages.
+const redirects = { retros: 'calendar', transits: 'calendar', glossary: 'approach', learning: 'jung', horoscopes: 'zodiac' };
+for (const locale of ['tr', 'en', 'el', 'es', 'ar']) {
+  for (const [route, destination] of Object.entries(redirects)) {
+    const path = getRouteHref(locale, route);
+    const target = getRouteHref(locale, destination);
+    const result = await fetchPath(path);
+    add(result.status === 301 && result.location === 'https://mythborn.co' + target,
+      path + ' must permanently redirect to its localized canonical destination ' + target);
+    add((await fetchPath(target)).status === 200, path + ' has an unavailable redirect destination ' + target);
+  }
 }
+
+for (const path of discoveryPaths) {
+  const result = await fetchPath(path);
+  add(result.status === 200, path + ' returned HTTP ' + result.status);
+  for (const reason of validateDiscovery(path, result.body, result.headers.get('content-type'))) {
+    errors.push(path + ': ' + reason);
+  }
+}
+const factSheet = await fetchPath('/ai-fact-sheet.json');
+add(factSheet.status === 200 && /application\/(?:[\w.+-]+\+)?json/i.test(factSheet.headers.get('content-type') || ''), 'Public AI fact sheet not served as JSON');
+try { add(Object.keys(JSON.parse(factSheet.body)).length > 0, 'Public AI fact sheet is empty'); }
+catch { errors.push('Public AI fact sheet contains invalid JSON'); }
 
 const notFound = await fetchPath('/non-existent-random-page-12345');
 add(notFound.status === 404, `[404 Status] returned HTTP ${notFound.status}`);
