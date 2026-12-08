@@ -51,3 +51,17 @@ test('draft PRs run quality checks without deploying a Cloudflare preview', asyn
   assert.match(quality, /run: npm run check/);
   assert.match(quality, /run: npm run build/);
 });
+
+test('production checks dependencies before the first Cloudflare mutation', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const audit = workflow.indexOf('run: npm audit --audit-level=high');
+  const migration = workflow.indexOf('run: npx wrangler d1 migrations apply');
+  assert.ok(audit !== -1 && audit < migration, 'production dependency gate must precede Cloudflare writes');
+});
+
+test('an attempted preview D1 migration stops the preview on error', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/preview.yml', import.meta.url), 'utf8');
+  const step = workflow.split(/\n(?= +-[ ]name:)/).find(block => block.includes('- name: Apply preview D1 migrations'));
+  assert.ok(step);
+  assert.doesNotMatch(step, /continue-on-error:/);
+});
