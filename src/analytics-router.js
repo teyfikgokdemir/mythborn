@@ -274,8 +274,8 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://mythborn.co/sitemap.xml
-Agentmap: https://mythborn.co/.well-known/ard.json
-Agentmap: https://mythborn.co/.well-known/ai-catalog.json
+# Agentmap: https://mythborn.co/.well-known/ard.json
+# Agentmap: https://mythborn.co/.well-known/ai-catalog.json
 
 # LLM Contexts (llmstxt.org):
 # https://mythborn.co/llms.txt
