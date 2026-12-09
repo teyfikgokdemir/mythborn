@@ -2,7 +2,7 @@ name: Mythborn Preview
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,141 +11,59 @@ permissions:
   contents: read
 
 concurrency:
-  group: mythborn-preview-${{ github.event.pull_request.number || github.ref_name || 'manual' }}
+  group: mythborn-preview-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
-  preview:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.action != 'closed'
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: node --test scripts/verify-active-worker.test.mjs
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Run audit
-        run: npm run check
-
-      - name: Check Cloudflare credentials
-        id: credentials
-        shell: bash
-        run: |
-          if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            {
-              echo "## Preview deploy atlandı"
-              echo
-              echo "GitHub repository secrets içine CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklendiğinde bu workflow otomatik preview oluşturur."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
+  preview:
+    # The scoped Cloudflare credential cannot create or delete arbitrary PR Workers.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
       - name: Apply preview D1 migrations
-        id: preview_d1
-        if: steps.credentials.outputs.configured == 'true'
-        continue-on-error: true
         run: npx wrangler d1 migrations apply mythborn-membership-preview --remote --config wrangler.preview.jsonc
-
-      - name: Note unavailable preview D1
-        if: steps.credentials.outputs.configured == 'true' && steps.preview_d1.outcome != 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy the fixed preview Worker
+        run: npx wrangler deploy --config wrangler.preview.jsonc --name mythborn-preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check that the preview is live and not indexable
         shell: bash
         run: |
-          {
-            echo "## Preview deploy atlandı"
-            echo
-            echo "Cloudflare kimlik bilgileri mevcut, ancak preview D1 kaynağına erişim doğrulanamadı. Kalite ve güvenlik kontrolleri çalışmaya devam etti; preview deploy yapılmadı."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Deploy Cloudflare preview
-        if: steps.credentials.outputs.configured == 'true' && steps.preview_d1.outcome == 'success'
-        shell: bash
-        run: |
-          if [[ -n "$PR_NUMBER" ]]; then
-            WORKER_NAME="mythborn-preview-${PR_NUMBER}"
-          elif [[ "${{ github.event_name }}" == "push" ]]; then
-            WORKER_NAME="mythborn-preview"
-          else
-            WORKER_NAME="mythborn-preview-manual"
-          fi
-          npx wrangler deploy \
-            --config wrangler.preview.jsonc \
-            --name "$WORKER_NAME"
-          # Preview is isolated from the production Worker and must not be indexed.
-          PREVIEW_URL="https://${WORKER_NAME}.teyfikgokdemir.workers.dev/"
-          PREVIEW_VERIFIED=false
-          for attempt in $(seq 1 10); do
-            STATUS="$(curl -L -sS --max-time 15 -o /tmp/mythborn-preview-home.html -w '%{http_code}' "$PREVIEW_URL" || true)"
-            echo "Preview check attempt ${attempt}: HTTP ${STATUS:-unknown}"
-            if [[ "$STATUS" == "200" ]] && grep -q 'MYTHBORN' /tmp/mythborn-preview-home.html; then
-              PREVIEW_VERIFIED=true
-              break
+          PREVIEW_URL="https://mythborn-preview.teyfikgokdemir.workers.dev/"
+          for attempt in $(seq 1 8); do
+            if curl -fsSL --max-time 10 -D /tmp/preview-headers -o /tmp/preview-home "$PREVIEW_URL" &&
+              grep -q 'MYTHBORN' /tmp/preview-home &&
+              { grep -qi '^x-robots-tag:.*noindex' /tmp/preview-headers ||
+                grep -qi 'name="robots" content="noindex' /tmp/preview-home; }; then
+              echo "Verified non-indexable preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
             fi
             sleep 4
           done
-          if [[ "$PREVIEW_VERIFIED" != "true" ]]; then
-            echo "Preview is not reachable or missing MYTHBORN after retries" >&2
-            exit 1
-          fi
-          {
-            echo "## Mythborn preview deploy tamamlandı"
-            echo
-            echo "Worker adı: `$WORKER_NAME`"
-            echo
-            echo "Preview URL: $PREVIEW_URL"
-            echo
-            echo "Ana dalın stabil önizlemesi `mythborn-preview` üzerinde güncellenir. PR önizlemeleri ilgili PR numarası ile ayrıdır."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  cleanup:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Delete closed PR preview Worker
-        shell: bash
-        run: |
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "Cloudflare credentials not available, skipping preview cleanup." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          WORKER_NAME="mythborn-preview-${PR_NUMBER}"
-          RESPONSE="$(curl -sS -X DELETE \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/services/${WORKER_NAME}" \
-            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            -H "Content-Type: application/json")" || true
-          echo "$RESPONSE"
-          if echo "$RESPONSE" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true'; then
-            echo "Closed PR preview cleaned: $WORKER_NAME" >> "$GITHUB_STEP_SUMMARY"
-          elif echo "$RESPONSE" | grep -Eq '"code"[[:space:]]*:[[:space:]]*(10090|10007)'; then
-            echo "Preview already absent: $WORKER_NAME" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Preview cleanup finished (absent or skipped): $WORKER_NAME" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "No valid non-indexable preview could be verified." >&2
+          exit 1
