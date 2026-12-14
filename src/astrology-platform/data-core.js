@@ -105,14 +105,16 @@ export function normalizeSearchText(text) {
     .replace(/[\s,\.\-_]+/g, '');
 }
 
-export function lookupCity(query) {
+export function lookupCity(query, { exact = false } = {}) {
   if (!query || typeof query !== 'string') return null;
   const clean = normalizeSearchText(query);
   if (!clean) return null;
 
   for (const city of majorCities) {
     const cName = normalizeSearchText(city.name);
-    if (cName === clean || clean.startsWith(cName) || cName.startsWith(clean)) {
+    const countryCode = normalizeSearchText(city.country || '');
+    if (cName === clean || (exact ? Boolean(countryCode) && clean === cName + countryCode
+      : clean.startsWith(cName) || cName.startsWith(clean))) {
       return {
         name: city.name,
         country: city.country,

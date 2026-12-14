@@ -58,7 +58,63 @@ export const isAstrologyPlatformPath = (pathname = '/') => {
   return Boolean(matchAstrologyRoute(pathname));
 };
 
-export const handleAstrologyRequest = (request, env) => {
+// Private results use the same localized route, with form inputs carried only in
+// a bounded POST body. The public landing response remains separately indexable.
+const maxNatalBodyBytes = 2048;
+const natalFields = ['date', 'time', 'city', 'unknown_time'];
+export const legacyNatalFields = [...natalFields, 'birthDate', 'birthTime', 'birthPlace', 'timeUnknown'];
+
+const natalError = (status) => new Response(null, { status, headers: {
+  'cache-control': 'private, no-store',
+  'referrer-policy': 'no-referrer',
+  'x-robots-tag': 'noindex, nofollow'
+} });
+
+export const stripLegacyNatalQuery = (url, method) => {
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (matchAstrologyRoute(path) !== 'natal' ||
+      (!legacyNatalFields.some(key => url.searchParams.has(key)) &&
+       !(method === 'POST' && url.search))) return null;
+  const locale = resolveAstrologyLocale(path);
+  return new Response(null, { status: 303, headers: {
+    location: 'https://mythborn.co' + getRouteHref(locale, 'natal'),
+    'cache-control': 'private, no-store',
+    'referrer-policy': 'no-referrer',
+    'x-robots-tag': 'noindex, nofollow'
+  } });
+};
+
+const handleNatalPost = async (request, env) => {
+  const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (type !== 'application/x-www-form-urlencoded') return natalError(415);
+  if (Number(request.headers.get('content-length')) > maxNatalBodyBytes) return natalError(413);
+  const reader = request.body?.getReader();
+  if (!reader) return natalError(400);
+  const decoder = new TextDecoder();
+  let size = 0;
+  let body = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxNatalBodyBytes) {
+        await reader.cancel();
+        return natalError(413);
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    body += decoder.decode();
+  } catch {
+    return natalError(400);
+  }
+  const fields = new URLSearchParams(body);
+  if (natalFields.some(key => fields.getAll(key).length > 1)) return natalError(400);
+  const natalInput = Object.fromEntries(natalFields.map(key => [key, fields.get(key) ?? '']));
+  return handleAstrologyRequest(request, env, natalInput);
+};
+
+export const handleAstrologyRequest = (request, env, natalInput = null) => {
   const url = new URL(request.url);
 
   if (url.pathname === '/api/astrology/daily-horoscope' || url.pathname.endsWith('/daily-horoscope.json')) {
@@ -80,6 +136,13 @@ export const handleAstrologyRequest = (request, env) => {
     const targetHref = getRouteHref(locale, targetKey);
     return Response.redirect(`${url.origin}${targetHref}`, 301);
   }
+  if (routeKey === 'natal') {
+    const legacy = stripLegacyNatalQuery(url, request.method);
+    if (legacy) return legacy;
+    if (request.method === 'POST' && !natalInput) return handleNatalPost(request, env);
+    if (!['GET', 'HEAD', 'POST'].includes(request.method)) return natalError(405);
+  }
+  const isNatalResult = routeKey === 'natal' && request.method === 'POST';
   const t = ASTROLOGY_LOCALES[locale] || ASTROLOGY_LOCALES.tr;
   const isPreview = env?.ENVIRONMENT === 'preview';
 
@@ -122,7 +185,7 @@ export const handleAstrologyRequest = (request, env) => {
       faqItems = getJungFaqItems(locale);
       break;
     case 'natal':
-      contentHtml = renderNatalChartView({ locale, searchParams });
+      contentHtml = renderNatalChartView({ locale, searchParams: natalInput ?? {}, submitted: isNatalResult });
       title = ({ tr: 'Doğum Haritası Hesaplama ve Yükselen Analizi', en: 'Birth Chart Calculation and Ascendant Analysis', el: 'Υπολογισμός Γενέθλιου Χάρτη και Ωροσκόπου', es: 'Cálculo de Carta Natal y Análisis del Ascendente', ar: 'حساب خريطة الميلاد وتحليل الطالع' }[locale] || 'Birth Chart Calculation');
       description = ({ tr: 'Doğum tarihi, saati ve şehriyle doğum haritası, yükselen burç ve gezegen evlerini hesaplayın.', en: 'Calculate a birth chart, rising sign and planetary houses from your birth date, time and city.', el: 'Υπολογίστε τον γενέθλιο χάρτη, τον ωροσκόπο και τους πλανητικούς οίκους σας.', es: 'Calcula tu carta natal, ascendente y casas planetarias con tus datos de nacimiento.', ar: 'احسب خريطة الميلاد والطالع والبيوت الفلكية من بيانات ميلادك.' }[locale] || t.hero.lead);
       faqItems = getToolSeo({ locale, type: 'natal', t, routeHref: (routeKey) => getRouteHref(locale, routeKey) }).faqItems;
@@ -183,7 +246,7 @@ export const handleAstrologyRequest = (request, env) => {
     title,
     description,
     contentHtml,
-    isPreview,
+    isPreview: isPreview || isNatalResult,
     canonicalUrl: `https://mythborn.co${canonicalPath}`,
     faqItems
   });
@@ -191,10 +254,11 @@ export const handleAstrologyRequest = (request, env) => {
   const headers = {
     'content-type': 'text/html; charset=utf-8',
     'content-language': t.lang,
-    'cache-control': isPreview ? 'no-store' : 'public, max-age=120'
+    'cache-control': isNatalResult ? 'private, no-store' : isPreview ? 'no-store' : 'public, max-age=120'
   };
 
-  if (isPreview) {
+  if (routeKey === 'natal') headers['referrer-policy'] = 'no-referrer';
+  if (isPreview || isNatalResult) {
     headers['x-robots-tag'] = 'noindex, nofollow';
   }
 
