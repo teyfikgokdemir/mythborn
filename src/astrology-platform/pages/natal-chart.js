@@ -6,37 +6,52 @@ import { renderNatalWheelSvg } from '../natal-wheel.js';
 import { render24hTimePicker } from '../time-picker.js';
 import { getSignCompendium } from '../zodiac-compendium.js';
 import { getToolSeo } from '../seo-content.js';
+import { localToUtc } from '../../astrology.js';
 
-export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+
+const natalCopy = {
+  tr: { invalid: 'Geçerli bir tarih ve 24 saat biçiminde doğum saati girin.', city: 'Şehri doğrulayamadık. Listeden bir şehir seçin veya şehir ve ülke kodunu yazın.', clock: 'Bu yerel saat, saat değişikliği nedeniyle yok veya iki kez yaşandı. Saati doğrulayın ya da “doğum saatimi bilmiyorum” seçeneğini kullanın.', approximate: 'Yaklaşık harita: yerel öğle saati esas alındı. Ay, yükselen ve evler gösterilmez.', utc: 'Hesaplama zamanı (UTC)' },
+  en: { invalid: 'Enter a valid date and birth time in 24-hour format.', city: 'We could not match that city. Select a suggested city or enter a city and country code.', clock: 'This local time was skipped or repeated during a clock change. Verify the time or use the unknown birth time option.', approximate: 'Approximate chart using local noon. The Moon, Ascendant and houses are omitted.', utc: 'Calculation time (UTC)' },
+  el: { invalid: 'Εισαγάγετε έγκυρη ημερομηνία και ώρα γέννησης σε 24ωρη μορφή.', city: 'Δεν βρέθηκε η πόλη. Επιλέξτε μια προτεινόμενη πόλη ή εισαγάγετε πόλη και κωδικό χώρας.', clock: 'Η τοπική ώρα παραλείφθηκε ή επαναλήφθηκε λόγω αλλαγής ώρας. Ελέγξτε την ώρα ή επιλέξτε άγνωστη ώρα γέννησης.', approximate: 'Προσεγγιστικός χάρτης με βάση το τοπικό μεσημέρι. Η Σελήνη, ο ωροσκόπος και οι οίκοι παραλείπονται.', utc: 'Ώρα υπολογισμού (UTC)' },
+  es: { invalid: 'Introduce una fecha y una hora de nacimiento válidas en formato de 24 horas.', city: 'No encontramos la ciudad. Selecciona una ciudad sugerida o introduce la ciudad y el código del país.', clock: 'Esta hora local se omitió o se repitió por un cambio de hora. Comprueba la hora o indica que no la conoces.', approximate: 'Carta aproximada basada en el mediodía local. Se omiten la Luna, el Ascendente y las casas.', utc: 'Hora de cálculo (UTC)' },
+  ar: { invalid: 'أدخل تاريخًا صحيحًا ووقت الميلاد بنظام 24 ساعة.', city: 'تعذر تحديد المدينة. اختر مدينة مقترحة أو أدخل اسم المدينة ورمز البلد.', clock: 'هذا الوقت المحلي غير موجود أو تكرر بسبب تغيير الساعة. تحقق منه أو اختر أن وقت الميلاد غير معروف.', approximate: 'خريطة تقريبية تستند إلى الظهر المحلي. لا يُعرض القمر أو الطالع أو البيوت.', utc: 'وقت الحساب (UTC)' }
+};
+
+export const renderNatalChartView = ({ locale = 'tr', searchParams = {}, submitted = false }) => {
   const t = ASTROLOGY_LOCALES[locale] || ASTROLOGY_LOCALES.tr;
   const isRtl = t.dir === 'rtl';
   const arrow = isRtl ? '←' : '→';
   const loc = locale === 'gr' ? 'el' : ['tr', 'en', 'el', 'es', 'ar'].includes(locale) ? locale : 'tr';
 
   const birthDate = searchParams.date || searchParams.birthDate || '';
-  const birthTime = searchParams.time || searchParams.birthTime || '12:00';
-  const birthCity = searchParams.city || searchParams.birthPlace || 'Istanbul';
+  const birthTime = searchParams.time || searchParams.birthTime || '';
+  const birthCity = String(searchParams.city || searchParams.birthPlace || '').trim().slice(0, 120);
+  const copy = natalCopy[loc];
   const unknownTime = searchParams.unknown_time === '1' || searchParams.timeUnknown === 'true' || searchParams.timeUnknown === '1';
 
   let chartResult = null;
   let chartError = null;
 
-  if (birthDate && /^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+  if (submitted || birthDate) {
+    const inputTime = unknownTime ? '12:00' : birthTime;
+    const isoDay = /^\d{4}-\d{2}-\d{2}$/.test(birthDate) ? new Date(birthDate + 'T00:00:00Z') : null;
+    const validDate = isoDay && Number.isFinite(isoDay.getTime()) && isoDay.toISOString().slice(0, 10) === birthDate
+      && Number(birthDate.slice(0, 4)) >= 100;
     try {
-      const cityData = lookupCity(birthCity) || {
-        name: birthCity,
-        country: 'TR',
-        lat: 41.0082,
-        lng: 28.9784,
-        timezone: 'Europe/Istanbul',
-        tz: 'Europe/Istanbul'
-      };
-
-      const [y, m, d] = birthDate.split('-').map(Number);
-      const [h, min] = (unknownTime ? '12:00' : birthTime).split(':').map(Number);
-      const instantUtc = new Date(Date.UTC(y, m - 1, d, h || 12, min || 0, 0));
-
-      const planets = calculatePlanetaryPositions(instantUtc, locale);
+      if (!validDate || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(inputTime)) throw new Error(copy.invalid);
+      const cityData = lookupCity(birthCity, { exact: true });
+      if (!cityData?.timezone) throw new Error(copy.city);
+      let instantUtc;
+      try {
+        instantUtc = localToUtc(birthDate, inputTime, cityData.timezone, { rejectAmbiguous: !unknownTime });
+      } catch {
+        throw new Error(copy.clock);
+      }
+      const calculated = calculatePlanetaryPositions(instantUtc, locale);
+      const planets = unknownTime ? calculated.filter(planet => planet.id !== 'moon') : calculated;
       const anglesAndHouses = unknownTime
         ? { angles: null, houses: [], note: t.quickNatal.unknownTime }
         : calculateAnglesAndHouses(instantUtc, cityData.lat, cityData.lng, locale);
@@ -68,6 +83,8 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
 
   const resultHtml = chartResult ? `
     <div class="astro-chart-result">
+      ${chartResult.unknownTime ? `<p class="astro-muted">${copy.approximate}</p>` : ''}
+      <p class="astro-muted">${copy.utc}: <time datetime="${chartResult.instantUtc}">${chartResult.instantUtc.slice(0, 16).replace('T', ' ')} UTC</time></p>
       <!-- Big Three Triad -->
       <div class="big-three-grid" style="margin-bottom:32px">
         <article class="big-three-card" style="border-color:var(--gold)">
@@ -79,8 +96,8 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
         <article class="big-three-card" style="border-color:var(--gold)">
           <span class="big-three-glyph" aria-hidden="true">☽</span>
           <h3>${locale === 'tr' ? 'Ay Burcu' : locale === 'en' ? 'Moon Sign' : locale === 'el' ? 'Σελήνη' : locale === 'es' ? 'Signo Lunar' : 'برج القمر'}</h3>
-          <p style="font-size:20px; font-weight:600; color:#fff">${chartResult.moon?.symbol} ${chartResult.moon?.sign}</p>
-          <small style="color:var(--gold-bright)">${chartResult.moon?.formatted} (${chartResult.moon?.element?.toUpperCase()})</small>
+          <p style="font-size:20px; font-weight:600; color:#fff">${chartResult.moon ? chartResult.moon.symbol + ' ' + chartResult.moon.sign : '—'}</p>
+          <small style="color:var(--gold-bright)">${chartResult.moon ? chartResult.moon.formatted + ' (' + chartResult.moon.element.toUpperCase() + ')' : ''}</small>
         </article>
         <article class="big-three-card" style="border-color:var(--gold)">
           <span class="big-three-glyph" aria-hidden="true">↑</span>
@@ -97,7 +114,7 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
             <span class="astro-card-tag">✦ ${{tr:'KİŞİYE ÖZEL KOZMİK PORTRE',en:'PERSONAL COSMIC PORTRAIT',el:'ΕΞΑΤΟΜΙΚΕΥΜΕΝΟ ΚΟΣΜΙΚΟ ΠΟΡΤΡΕΤΟ',es:'RETRATO CÓSMICO PERSONAL',ar:'صورة كونية مخصصة'}[locale] || 'PERSONAL COSMIC PORTRAIT'}</span>
             <h3 style="font-family:var(--font-serif); font-size:24px; color:#fff; margin:4px 0 0">${{tr:'Büyük Üçlü Ruhsal Analiz Raporunuz',en:'Your Big Three Archetypal Synthesis',el:'Αρχετυπική Σύνθεση Μεγάλης Τριάδας',es:'Síntesis Arquetípica de los Tres Grandes',ar:'تقرير التوليف الروحي للثلاثي الأكبر'}[locale] || 'Your Big Three Archetypal Synthesis'}</h3>
           </div>
-          <span style="font-size:12.5px; color:var(--gold-bright)">${birthDate} · ${birthCity}</span>
+          <span style="font-size:12.5px; color:var(--gold-bright)">${escapeHtml(birthDate)} · ${escapeHtml(chartResult.city)}</span>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:20px">
@@ -112,7 +129,7 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
           </div>
 
           <!-- Ay -->
-          <div style="padding:18px 22px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:12px">
+          ${chartResult.moon ? `<div style="padding:18px 22px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:12px">
             <h4 style="font-family:var(--font-serif); font-size:17.5px; color:var(--gold); margin:0 0 8px; display:flex; align-items:center; gap:8px">
               <span>☽</span>
               <span>${locale === 'tr' ? `Ay ${chartResult.moon.sign} Burcunda: Duygusal Güvenlik ve İçsel Dünyanız` : locale === 'el' ? `Σελήνη στον/στην ${chartResult.moon.sign}: Συναισθηματική Ασφάλεια` : locale === 'es' ? `Luna en ${chartResult.moon.sign}: Seguridad Emocional` : locale === 'ar' ? `القمر في برج ${chartResult.moon.sign}: الأمان العاطفي والعالم الداخلي` : `Moon in ${chartResult.moon.sign}: Emotional Core`}</span>
@@ -120,6 +137,8 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
             <p style="font-size:14px; color:rgba(248,246,240,0.88); line-height:1.7; margin:0 0 10px">${getSignCompendium(chartResult.moon?.signId).soulEssence[loc] || getSignCompendium(chartResult.moon?.signId).soulEssence.tr}</p>
             <p style="font-size:13px; color:var(--gold-bright); margin:0"><strong>✦ ${{tr:'Duygusal Beslenme İhtiyacınız',en:'Emotional Need',el:'Συναισθηματική Ανάγκη',es:'Necesidad Emocional',ar:'الاحتياج العاطفي'}[locale] || 'Emotional Need'}:</strong> ${getSignCompendium(chartResult.moon?.signId).inBigThree.moon}</p>
           </div>
+
+          ` : ''}
 
           <!-- Yükselen -->
           ${chartResult.asc ? `
@@ -337,16 +356,16 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
                 <span class="natal-box-badge">24h</span>
               </div>
 
-              <form action="${getRouteHref(locale, 'natal')}" method="get" class="natal-form-inner" autocomplete="off">
+              <form action="${getRouteHref(locale, 'natal')}" method="post" class="natal-form-inner" autocomplete="off">
                 <div class="natal-form-row">
                   <div class="natal-form-field">
                     <label for="birth-date">${t.quickNatal.labelDate} *</label>
-                    <input type="date" id="birth-date" name="date" required value="${birthDate || '1995-03-21'}">
+                    <input type="date" id="birth-date" name="date" required value="${escapeHtml(birthDate || '1995-03-21')}">
                   </div>
 
                   <div class="natal-form-field">
                     <label for="birth-hour">${t.quickNatal.labelTime} (24h) *</label>
-                    ${render24hTimePicker({ idPrefix: 'birth', name: 'time', defaultValue: birthTime || '14:30', locale: loc, ariaLabelHour: t.quickNatal.labelTime })}
+                    ${render24hTimePicker({ idPrefix: 'birth', name: 'time', defaultValue: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(birthTime) ? birthTime : '14:30', locale: loc, ariaLabelHour: t.quickNatal.labelTime })}
                   </div>
                 </div>
 
@@ -355,7 +374,7 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
                     <label for="birth-place" style="margin:0">${t.quickNatal.labelCity} *</label>
                     <span style="font-size:11px; color:var(--dim)">${cityHelperMap[loc] || cityHelperMap.tr}</span>
                   </div>
-                  <input type="text" id="birth-place" name="city" placeholder="${loc === 'tr' ? 'İstanbul, Ankara, İzmir...' : loc === 'en' ? 'London, New York, Paris...' : loc === 'el' ? 'Αθήνα, Θεσσαλονίκη, London...' : loc === 'es' ? 'Madrid, Barcelona, Buenos Aires...' : 'الرياض، دبي، القاهرة...'}" required value="${birthCity || (currentCities[0] && currentCities[0][0]) || 'Istanbul'}" autocomplete="off">
+                  <input type="text" id="birth-place" name="city" placeholder="${loc === 'tr' ? 'İstanbul, Ankara, İzmir...' : loc === 'en' ? 'London, New York, Paris...' : loc === 'el' ? 'Αθήνα, Θεσσαλονίκη, London...' : loc === 'es' ? 'Madrid, Barcelona, Buenos Aires...' : 'الرياض، دبي، القاهرة...'}" required value="${escapeHtml(birthCity || (currentCities[0] && currentCities[0][0]) || 'Istanbul')}" autocomplete="off">
                   <div class="natal-city-quick-picks">
                     ${currentCities.map(([val, label]) => `<button type="button" onclick="document.getElementById('birth-place').value='${val}'">${label}</button>`).join('')}
                   </div>
@@ -368,6 +387,7 @@ export const renderNatalChartView = ({ locale = 'tr', searchParams = {} }) => {
                   </label>
                 </div>
 
+                ${chartError ? `<p role="alert" class="astro-muted">${escapeHtml(chartError)}</p>` : ''}
                 <button type="submit" class="natal-submit-btn">
                   <span>${t.quickNatal.submitBtn}</span>
                   <span aria-hidden="true">${arrow}</span>

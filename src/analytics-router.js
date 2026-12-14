@@ -1,4 +1,5 @@
 import app from './app-router.js';
+import { matchAstrologyRoute, stripLegacyNatalQuery } from './astrology-platform/router.js';
 
 const appendSources=(policy,directive,sources)=>{
   const pattern=new RegExp(`(^|;\\s*)${directive}\\s+([^;]*)`);
@@ -58,20 +59,22 @@ const CONSENT_PRESENTATION_STYLE = `<style id="mythborn-consent-design-v4">
 @media(prefers-reduced-motion:reduce){.consent-dialog *{transition:none!important;animation:none!important}}
 </style>`;
 
-const secureHtmlResponse=async response=>{
+const NATAL_CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
+const secureHtmlResponse=async (response,{omitTracking=false}={})=>{
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.includes('text/html'))return response;
   const headers=new Headers(response.headers);
   const policy=headers.get('content-security-policy')||BASE_CONTENT_SECURITY_POLICY;
-  headers.set('content-security-policy',allowAnalyticsProviders(policy));
+  headers.set('content-security-policy',omitTracking ? NATAL_CONTENT_SECURITY_POLICY : allowAnalyticsProviders(policy));
   headers.set('strict-transport-security','max-age=31536000; includeSubDomains; preload');
   headers.set('x-content-type-options','nosniff');
   headers.set('x-frame-options','DENY');
-  headers.set('referrer-policy','strict-origin-when-cross-origin');
+  headers.set('referrer-policy',headers.get('referrer-policy')||'strict-origin-when-cross-origin');
   headers.set('permissions-policy','camera=(), microphone=(), payment=(), geolocation=()');
   let html=await response.text();
   if(!html.includes('mythborn-consent-design-v4'))html=html.replace(/<\/head\s*>/i,CONSENT_PRESENTATION_STYLE+'</head>');
   html=html.replace(/<script\b(?=[^>]*\bsrc\s*=\s*(['"])\/refinement\.js(?:\?[^'"]*)?\1)[^>]*>\s*<\/script\s*>/gi,'');
+  if(omitTracking)return new Response(html,{status:response.status,statusText:response.statusText,headers});
   const analyticsScripts=[];
   analyticsScripts.push('<script src="/refinement.js" defer></script>');
   if(!html.includes("traffic-counter.js")) analyticsScripts.push('<script src="https://teyfikgokdemir.com/traffic-counter.js" data-site="mythborn" defer></script>');
@@ -327,16 +330,19 @@ const dormantApiResponse=()=>new Response(JSON.stringify({error:'Not found'}),{
 export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url);
+    const legacyNatal=stripLegacyNatalQuery(url,request.method);
+    if(legacyNatal)return legacyNatal;
+    const natalPath=matchAstrologyRoute(url.pathname.replace(/\/+$/,''))==='natal';
     const cfVisitor=request.headers.get('cf-visitor')||'';
     const originalSchemeIsHttp=url.protocol!=='https:'||/"scheme"\s*:\s*"http"/i.test(cfVisitor);
     if(originalSchemeIsHttp||url.hostname==='www.mythborn.co'){
       url.protocol='https:';
       url.hostname='mythborn.co';
-      return Response.redirect(url.toString(),301);
+      return Response.redirect(url.toString(),natalPath&&request.method==='POST'?308:301);
     }
     if(url.pathname.length>1&&url.pathname.endsWith('/')){
       url.pathname=url.pathname.slice(0,-1);
-      return Response.redirect(url.toString(),301);
+      return Response.redirect(url.toString(),natalPath&&request.method==='POST'?308:301);
     }
     if(url.pathname==='/robots.txt')return robotsResponse();
     if(env.ENVIRONMENT==='production'&&isDormantProductionApi(url.pathname))return dormantApiResponse();
@@ -348,6 +354,6 @@ export default {
       if(legacyTarget&&!retiredMultipass)return Response.redirect(`https://mythborn.co${legacyTarget}`,301);
       if(isLegacyShopifyPath(url.pathname))return goneResponse();
     }
-    return cacheStaticAssetResponse(await secureHtmlResponse(response),url);
+    return cacheStaticAssetResponse(await secureHtmlResponse(response,{omitTracking:natalPath}),url);
   }
 };

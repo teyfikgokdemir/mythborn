@@ -35,7 +35,7 @@ export const ASTROLOGY_LOCALES = {
       labelDate: 'Doğum Tarihi',
       labelTime: 'Doğum Saati (24s: 00:00 - 23:59)',
       labelCity: 'Doğum Şehri',
-      unknownTime: 'Doğum saatimi bilmiyorum (Güneş doğumu haritası)',
+      unknownTime: 'Doğum saatimi bilmiyorum (Yaklaşık harita)',
       submitBtn: 'Haritamı ve Büyük Üçlümü Göster'
     },
     bigThree: {
@@ -112,7 +112,7 @@ export const ASTROLOGY_LOCALES = {
       labelDate: 'Date of Birth',
       labelTime: 'Time of Birth (24h: 00:00 - 23:59)',
       labelCity: 'City of Birth',
-      unknownTime: 'I do not know my birth time (Sunrise chart)',
+      unknownTime: 'I do not know my birth time (Approximate chart)',
       submitBtn: 'Show My Chart & Big Three'
     },
     bigThree: {
@@ -189,7 +189,7 @@ export const ASTROLOGY_LOCALES = {
       labelDate: 'Ημερομηνία Γέννησης',
       labelTime: 'Ώρα Γέννησης (24ωρη: 00:00 - 23:59)',
       labelCity: 'Πόλη Γέννησης',
-      unknownTime: 'Δεν γνωρίζω την ακριβή ώρα (Χάρτης Ανατολής Ήλιου)',
+      unknownTime: 'Δεν γνωρίζω την ακριβή ώρα (Προσεγγιστικός χάρτης)',
       submitBtn: 'Εμφάνιση Χάρτη & Μεγάλης Τριάδας'
     },
     bigThree: {
@@ -266,7 +266,7 @@ export const ASTROLOGY_LOCALES = {
       labelDate: 'Fecha de Nacimiento',
       labelTime: 'Hora de Nacimiento (24h: 00:00 - 23:59)',
       labelCity: 'Ciudad de Nacimiento',
-      unknownTime: 'No conozco mi hora exacta (Carta de amanecer solar)',
+      unknownTime: 'No conozco mi hora exacta (Carta aproximada)',
       submitBtn: 'Ver Mi Carta y la Gran Tríada'
     },
     bigThree: {
@@ -343,7 +343,7 @@ export const ASTROLOGY_LOCALES = {
       labelDate: 'تاريخ الميلاد',
       labelTime: 'وقت الميلاد (24 ساعة: 00:00 - 23:59)',
       labelCity: 'مدينة الميلاد',
-      unknownTime: 'لا أعرف وقت ولادتي بالتحديد (خريطة شروق الشمس)',
+      unknownTime: 'لا أعرف وقت ولادتي بالتحديد (خريطة تقريبية)',
       submitBtn: 'عرض خريطتي والثلاثية الكبرى'
     },
     bigThree: {
