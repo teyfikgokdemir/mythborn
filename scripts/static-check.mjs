@@ -25,8 +25,9 @@ if(!/"ENVIRONMENT"\s*:\s*"preview"/.test(previewConfig))throw new Error('wrangle
 if(/"ENVIRONMENT"\s*:\s*"production"/.test(previewConfig))throw new Error('wrangler.preview.jsonc must not declare production environment flags');
 
 const previewWorkflow=await readFile(new URL('../.github/workflows/preview.yml',import.meta.url),'utf8');
-if(!previewWorkflow.includes('--config wrangler.preview.jsonc'))throw new Error('Preview workflow must deploy with wrangler.preview.jsonc');
+if(/CLOUDFLARE_.*TOKEN|wrangler\s+(deploy|versions|d1)/.test(previewWorkflow))throw new Error('Preview CI must be read-only and must not use a runtime credential');
 
 const deployWorkflow=await readFile(new URL('../.github/workflows/deploy.yml',import.meta.url),'utf8');
-if(!deployWorkflow.includes('npx wrangler deploy'))throw new Error('Production workflow must deploy the canonical Worker config');
-console.log('Production/preview environment separation audit passed.');
+if(!deployWorkflow.includes('versions upload --config wrangler.interactive.json'))throw new Error('Staging must upload the public Worker without deploying');
+if(/wrangler\s+(deploy|d1)|secrets\.CLOUDFLARE_API_TOKEN/.test(deployWorkflow))throw new Error('Staging must not deploy, migrate, or use the old credential');
+console.log('Read-only CI and public Worker staging separation audit passed.');

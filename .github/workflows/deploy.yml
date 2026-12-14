@@ -1,86 +1,51 @@
-name: Deploy Mythborn to Cloudflare Workers
+name: Stage Mythborn public Worker
 
 on:
-  push:
-    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
-  group: mythborn-production
+  group: mythborn-public-staging
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  stage:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      EXPECTED_RELEASE_TAG: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-    permissions:
-      contents: read
-      deployments: write
+    timeout-minutes: 20
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check dependencies, platform and release gate
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run audit
+      - run: |
+          python -m pip install PyYAML==6.0.2
+          python scripts/check-release-boundary.py
+          ./node_modules/.bin/esbuild recovery-calculations.mjs --bundle --platform=browser --minify --outfile=public/recovery-calculations-v2.js
+      - name: Test the public build locally
         run: |
-          npm audit --audit-level=high
-          npm run check
-          node --test scripts/verify-active-worker.test.mjs
-
-      - name: Build project
-        run: npm run build
-
-      - name: Apply production D1 migrations
-        run: npx wrangler d1 migrations apply mythborn-membership --remote --config wrangler.jsonc
+          python -m pip install playwright==1.56.0
+          node recovery-loopback.mjs &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..15}; do
+            curl -fsS -o /dev/null http://127.0.0.1:18932/ && break
+            sleep 1
+          done
+          export CHROME_PATH="$(command -v google-chrome)"
+          test -n "$CHROME_PATH"
+          python scripts/recovery-browser.py http://127.0.0.1:18932
+      - name: Upload one candidate without moving live traffic
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.MYTHBORN_WORKER_RELEASE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Deploy to Cloudflare Workers
-        id: deploy_worker
-        run: npx wrangler deploy --config wrangler.jsonc --tag "$EXPECTED_RELEASE_TAG"
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Verify active Cloudflare release
-        run: node scripts/verify-active-worker.mjs
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Verify live production
-        run: node scripts/verify-production.mjs
-
-      - name: Submit sitemap to IndexNow
-        env:
-          PREVIOUS_SHA: ${{ github.event.before }}
         run: |
-          if [[ ! "$PREVIOUS_SHA" =~ ^[a-f0-9]{40}$ || "$PREVIOUS_SHA" == 0000000000000000000000000000000000000000 ]]; then
-            echo "::warning title=IndexNow skipped::No comparable previous commit."
-            exit 0
-          fi
-          if ! git cat-file -e "${PREVIOUS_SHA}^{commit}" 2>/dev/null; then
-            git fetch --no-tags --depth=1 origin "$PREVIOUS_SHA" || {
-              echo "::warning title=IndexNow skipped::Could not confirm what changed."
-              exit 0
-            }
-          fi
-          if ! changed=$(git diff --name-only "$PREVIOUS_SHA" "$GITHUB_SHA" -- src public wrangler.jsonc); then
-            echo "::warning title=IndexNow skipped::Could not confirm what changed."
-            exit 0
-          fi
-          if [[ -z "$changed" ]]; then
-            echo "No site content or runtime change; skipping IndexNow."
-          elif ! npm run indexnow:submit; then
-            echo "::warning title=IndexNow submission failed::The live release was verified."
-          fi
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Set the Worker-only release credential before staging."; exit 1; }
+          ./node_modules/.bin/wrangler versions upload --config wrangler.interactive.json --tag "public-${GITHUB_SHA}"
