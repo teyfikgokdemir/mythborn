@@ -17,7 +17,7 @@ if (form) {
     const target=button.getAttribute('onclick')?.match(/getElementById\('(birth-place|p1-city|p2-city)'\)\.value='([^']+)'/);
     if(target)document.getElementById(target[1]).value=target[2];
   });
-  form.addEventListener('submit',event=>{
+  const calculate=event=>{
     event.preventDefault();
     if(!form.reportValidity())return;
     const input=Object.fromEntries(new FormData(form));
@@ -36,5 +36,9 @@ if (form) {
     const result=natal?fragment.content.querySelector('#natal-results,[role=alert]'):fragment.content.querySelector('form')?.parentElement.nextElementSibling;
     output.replaceChildren(...(result?[result]:[]));
     output.scrollIntoView({block:'start'});
-  });
+  };
+  form.addEventListener('submit',calculate);
+  const submit=form.querySelector('[data-calculate]');
+  submit.addEventListener('click',calculate);
+  submit.disabled=false;
 }

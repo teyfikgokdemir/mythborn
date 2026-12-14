@@ -17,9 +17,9 @@ with sync_playwright() as p:
   if mobile:page.locator('[data-drawer-open]').first.click();page.locator('#astro-mobile-drawer').get_by_role('link',name=re.compile('Doğum Haritası')).first.click()
   else:page.locator('a[href="/dogum-haritasi"]:visible').first.click()
   page.locator('#birth-date').fill('1975-06-30');page.locator('#birth-hour').select_option('00');page.locator('#birth-min').select_option('30');page.locator('#birth-place').fill('Istanbul')
-  page.locator('form.natal-form-inner button[type=submit]').click();page.locator('#natal-results').wait_for();actual=page.locator('#natal-results').inner_text();assert '1975-06-29' in actual and '21:30' in actual,actual[:500]
-  page.locator('#birth-place').fill('Unknown-test-place');page.locator('form.natal-form-inner button[type=submit]').click();page.locator('[role=alert]').wait_for();assert page.locator('#natal-results').count()==0
-  visit('/sinastri');page.locator('form button[type=submit]').click();out=page.locator('div[aria-live=polite]').last.inner_text();assert 'Uyumlu Açılar' in out,out[:300]
+  page.locator('form.natal-form-inner [data-calculate]').click();page.locator('#natal-results').wait_for();actual=page.locator('#natal-results').inner_text();assert '1975-06-29' in actual and '21:30' in actual,actual[:500]
+  page.locator('#birth-place').fill('Unknown-test-place');page.locator('form.natal-form-inner [data-calculate]').click();page.locator('[role=alert]').wait_for();assert page.locator('#natal-results').count()==0
+  visit('/sinastri');page.locator('form [data-calculate]').click();out=page.locator('div[aria-live=polite]').last.inner_text();assert 'Uyumlu Açılar' in out,out[:300]
   visit('/ebced');page.locator('#aName').fill('Test');page.locator('#aArabic').fill('اب');page.locator('#ebced-form button[type=submit]').click();out=page.locator('#result').inner_text();assert re.search(r'\b3\b',out),out[:300]
   visit('/meditasyon-ve-frekans');assert page.evaluate('!window.recoveryAudio');page.locator('[data-sanc-play]').first.click();page.wait_for_function("""document.querySelector('[data-sanc-play]').getAttribute('aria-pressed')==='true'""");page.wait_for_function("window.recoveryAudio?.state==='running' && window.recoveryAudio.currentTime>0");page.locator('[data-sanc-play]').first.click()
   assert not ctx.cookies() and page.evaluate('localStorage.length+sessionStorage.length')==0

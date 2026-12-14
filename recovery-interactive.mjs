@@ -20,7 +20,7 @@ export default {
     const notice = notices[locale];
     const unavailable = () => new Response(request.method === 'HEAD' ? null : notice, {status:503, headers:{...headers,'Retry-After':'3600','Content-Type':'text/plain; charset=utf-8'}});
     if (!['GET','HEAD'].includes(request.method) || url.search || !/^\/[a-zA-Z0-9_./-]*$/.test(path)) return unavailable();
-    if (/^\/(?:images|assets|audio|videos)\/[\w./-]+\.(?:avif|webp|jpg|jpeg|png|svg|mp3|m4a|mp4|woff2?)$/i.test(path) || ['/favicon.ico','/favicon.svg','/ebced.js','/recovery-calculations.js','/sanctuary-audio.js','/recovery-navigation.js'].includes(path)) {
+    if (/^\/(?:images|assets|audio|videos)\/[\w./-]+\.(?:avif|webp|jpg|jpeg|png|svg|mp3|m4a|mp4|woff2?)$/i.test(path) || ['/favicon.ico','/favicon.svg','/ebced.js','/recovery-calculations-v2.js','/sanctuary-audio.js','/recovery-navigation.js'].includes(path)) {
       return env.ASSETS.fetch(new Request(url.origin+path,{method:request.method}));
     }
     const route = ebcedPath(path) ? 'ebced' : matchAstrologyRoute(path);
@@ -31,9 +31,10 @@ export default {
     const interactive = ['ebced','natal','synastry'].includes(route);
     html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     if(!interactive) html=html.replace(/<form\b[^>]*>[\s\S]*?<\/form>/gi,'');
+    if(route==='synastry'||route==='natal')html=html.replace(/<button type="submit"/g,'<button type="button" data-calculate disabled');
     const scripts=['/recovery-navigation.js'];
     if(route==='ebced')scripts.push('/ebced.js');
-    if(route==='synastry'||route==='natal')scripts.push('/recovery-calculations.js');
+    if(route==='synastry'||route==='natal')scripts.push('/recovery-calculations-v2.js');
     if(route==='sanctuary'||route==='home')scripts.push('/sanctuary-audio.js');
     html=html.replace('</body>',scripts.map(src=>'<script defer src="'+src+'"></script>').join('')+'</body>');
     return new Response(request.method === 'HEAD' ? null : html,{status:page.status,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
