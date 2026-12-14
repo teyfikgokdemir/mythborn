@@ -13,6 +13,7 @@ concurrency:
 jobs:
   stage:
     if: github.ref == 'refs/heads/main'
+    environment: mythborn-worker-release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
