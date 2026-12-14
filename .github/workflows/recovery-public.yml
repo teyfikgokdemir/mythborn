@@ -1,0 +1,27 @@
+name: Stage verified Mythborn public recovery
+on:
+  push:
+    branches: [recovery/public-readonly-20261214]
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'teyfikgokdemir/mythborn'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: test "$(git rev-parse HEAD^)" = 9f8871f20dbbdbc3d288e8c1201bab6300844a5c
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run audit
+      - run: node recovery-http-test.mjs
+      - run: ./node_modules/.bin/wrangler versions upload --config wrangler.readonly.json --tag public-readonly-9f8871f
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
