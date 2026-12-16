@@ -58,7 +58,7 @@
   window.dataLayer=window.dataLayer||[];
   window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
   window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  let gaLoaded=!!document.querySelector('script[data-mythborn-ga4]'),gaConfigured=window.__mythbornGaConfigured===true,gaConsentedPvSent=false,adsConfigured=window.__mythbornAdsConfigured===true,gtmLoaded=false,clarityLoaded=false;
+  let gaLoaded=!!document.querySelector('script[data-mythborn-ga4]'),gaConfigured=window.__mythbornGaConfigured===true,gaPageViewSent=false,gaConsentedPageViewSent=false,adsConfigured=window.__mythbornAdsConfigured===true,gtmLoaded=false,clarityLoaded=false;
   const consentState=analytics=>({
     analytics_storage: analytics?'granted':'denied',
     ad_storage:'denied',
@@ -100,11 +100,13 @@
     if(!gaConfigured){
       gaConfigured=true;
       window.__mythbornGaConfigured=true;
-      window.gtag('config',GA4_ID,{send_page_view:true,anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
-      if(analytics)gaConsentedPvSent=true;
-    }else if(analytics&&!gaConsentedPvSent){
-      gaConsentedPvSent=true;
-      window.gtag('event','page_view',{page_path:location.pathname,page_title:document.title,language:locale});
+      window.gtag('config',GA4_ID,{send_page_view:false,anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
+    }
+    // Preserve the initial cookieless view and send one consented view when consent is granted.
+    if(!gaPageViewSent||(analytics&&!gaConsentedPageViewSent)){
+      gaPageViewSent=true;
+      if(analytics)gaConsentedPageViewSent=true;
+      window.gtag('event','page_view',{send_to:GA4_ID,page_path:location.pathname,page_title:document.title,language:locale});
     }
     if(analytics&&!adsConfigured){
       adsConfigured=true;
