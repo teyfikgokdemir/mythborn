@@ -264,7 +264,9 @@ export const renderAstrologyLayout = ({
   <meta name="twitter:title" content="${pageTitle}">
   <meta name="twitter:description" content="${pageDesc}">
   <meta name="twitter:image" content="/assets/astrology/og/og-${ogLocale}.svg">
-  <link rel="icon" type="image/svg+xml" href="/assets/astrology/mythborn-symbol.svg">`;
+  <link rel="icon" type="image/svg+xml" href="/assets/astrology/mythborn-symbol.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">`;
 
   // Rich Schema.org Structured Data Graph (AEO / GEO / SEO)
   const schemaGraph = {
