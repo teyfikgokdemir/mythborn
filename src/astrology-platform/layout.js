@@ -254,16 +254,20 @@ export const renderAstrologyLayout = ({
   <link rel="alternate" hreflang="ar" href="https://mythborn.co${resolveLangHref('ar')}">
   <link rel="alternate" hreflang="x-default" href="https://mythborn.co${resolveLangHref('tr')}">` : '';
 
-  const ogLocale = locale === 'gr' ? 'el' : locale;
+  const shareImage = 'https://mythborn.co/images/cinematic/social/mythborn-social-celestial.jpg';
+  const ogUrl = canonicalUrl && !isPreview ? `\n  <meta property="og:url" content="${safe(canonicalUrl)}">` : '';
   const ogTag = `
   <meta property="og:title" content="${pageTitle}">
   <meta property="og:description" content="${pageDesc}">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="/assets/astrology/og/og-${ogLocale}.svg">
+  <meta property="og:type" content="website">${ogUrl}
+  <meta property="og:image" content="${shareImage}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${pageTitle}">
   <meta name="twitter:description" content="${pageDesc}">
-  <meta name="twitter:image" content="/assets/astrology/og/og-${ogLocale}.svg">
+  <meta name="twitter:image" content="${shareImage}">
   <link rel="icon" type="image/svg+xml" href="/assets/astrology/mythborn-symbol.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">`;
