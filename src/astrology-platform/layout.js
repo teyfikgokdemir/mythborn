@@ -364,8 +364,10 @@ export const renderAstrologyLayout = ({
   <meta name="theme-color" content="#080b12">
   <style>${SHARED_CSS}</style>
   ${extraHeadHtml}
+  <link rel="stylesheet" href="/atelier/site.css">
+  <script src="/atelier/site.js" defer></script>
 </head>
-<body>
+<body data-photo="${safe(currentRouteKey)}">
   <a class="astro-skip-link" href="#main-content">${safe(skipLabel)}</a>
   <div class="astro-shell">
     <header class="astro-header">

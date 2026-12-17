@@ -54,8 +54,8 @@ const coreRoutes = [
   '/', '/en', '/gr', '/es', '/ar',
   '/yaklasim', '/en/approach', '/gr/prosegisi', '/es/enfoque', '/ar/al-manhaj',
   '/dogum-haritasi', '/en/birth-chart', '/burclar', '/en/zodiac-signs',
-  '/gokyuzu-takvimi', '/en/sky-calendar', '/transitler', '/en/transits',
-  '/astroloji-sozlugu', '/en/astrology-glossary'
+  '/gokyuzu-takvimi', '/en/sky-calendar', '/jung', '/en/jung',
+  '/rehber', '/en/guides'
 ];
 for (const path of coreRoutes) {
   const result = await fetchPath(path);
@@ -67,8 +67,22 @@ for (const path of coreRoutes) {
   add(result.body.includes('class="astro-skip-link" href="#main-content"'), `[Skip Link] ${path} is missing the astrology skip link`);
 }
 
+// These pages were consolidated by the platform router. Keep checking every
+// legacy path, its permanent destination and the destination's canonical.
+const moved = { retros:'calendar', transits:'calendar', glossary:'approach', learning:'jung', horoscopes:'zodiac' };
+for (const [oldKey, newKey] of Object.entries(moved)) {
+  for (const lang of ['tr','en','el','es','ar']) {
+    const path = getRouteHref(lang,oldKey);
+    const target = getRouteHref(lang,newKey);
+    const redirect = await fetchPath(path);
+    add(redirect.status === 301 && redirect.location === 'https://mythborn.co'+target, '[Redirect] '+path+' must lead to '+target);
+    const dest = await fetchPath(target);
+    add(dest.status === 200 && dest.body.includes('rel="canonical" href="https://mythborn.co'+target+'"'), '[Target] '+target+' must be canonical');
+  }
+}
+
 // All supported locales must have distinct, non-empty localized SEO metadata.
-for (const routeKey of ['calendar', 'retros', 'transits', 'synastry', 'glossary', 'learning', 'horoscopes']) {
+for (const routeKey of ['calendar', 'synastry', 'approach', 'zodiac', 'jung', 'guides', 'sanctuary', 'natal', 'ebced', 'home']) {
   const tr = await fetchPath(getRouteHref('tr', routeKey));
   const trTitle = tr.body.match(/<title>([^<]+)<\/title>/)?.[1];
   const trDescription = tr.body.match(/<meta name="description" content="([^"]+)"/)?.[1];

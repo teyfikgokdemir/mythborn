@@ -4,6 +4,44 @@ import { renderAstrologyLayout } from './astrology-platform/layout.js';
 import { renderReadingCuration } from './astrology-platform/pages/jung.js';
 
 const langs = {
+  ar: {
+  "metaTitle": "حساب الجُمّل وعلم الأعداد — الحروف والأسماء",
+  "metaDesc": "احسب الجُمّل الكبير والصغير وقارن بين اسمين واستكشف دلالات الأعداد الرمزية.",
+  "badge": "ميثبورن · الحروف والأعداد",
+  "title": "حساب الجُمّل والأعداد",
+  "subtitle": "تعرّف إلى قيم الحروف وفق الترتيب المشرقي والمغربي.",
+  "pillMath": "حساب قيم الحروف",
+  "pillPrivacy": "تتم المعالجة في متصفحك",
+  "pillSystems": "المشرقي والمغربي وفيثاغورس",
+  "modePersonal": "قراءة شخصية",
+  "modeCompare": "مقارنة رمزية بين شخصين",
+  "person1Legend": "بيانات الشخص الأول",
+  "person2Legend": "بيانات الشخص الثاني",
+  "nameLabel": "الاسم الكامل بالأحرف اللاتينية",
+  "namePlaceholder": "مثال Ali Kaya",
+  "motherLabel": "اسم الأم بالأحرف اللاتينية (اختياري)",
+  "motherPlaceholder": "مثال Fatma",
+  "dateLabel": "تاريخ الميلاد (اختياري لحساب مسار الحياة)",
+  "arabicLabel": "الاسم بالعربية (يمكن تعديل الاقتراح)",
+  "arabicMotherLabel": "اسم الأم بالعربية (قابل للتعديل)",
+  "arabicHint": "يمكنك تعديل كتابة الاسم. إذا تغيّر الرسم تغيّرت النتيجة.",
+  "configTitle": "خيارات الحساب",
+  "systemLabel": "نظام الجُمّل",
+  "systemMashriqi": "المشرقي التقليدي",
+  "systemMaghribi": "المغربي والأندلسي",
+  "taLabel": "قيمة التاء المربوطة",
+  "taHe": "هاء بقيمة ٥",
+  "taTe": "تاء بقيمة ٤٠٠",
+  "shaddaLabel": "الحرف المشدد",
+  "shaddaOnce": "يُحسب مرة واحدة",
+  "shaddaTwice": "يُحسب مرتين",
+  "submitBtn": "ابدأ الحساب ←",
+  "methodTitle": "طريقة الحساب وقيم الحروف",
+  "methodDesc": "في حساب الجُمّل الكبير تُجمع القيم التقليدية للحروف. في الصغير نختزل قيمة كل حرف إلى رقم من ١ إلى ٩ ثم نجمعها. يعتمد حساب فيثاغورس على الحروف اللاتينية.",
+  "privacyNote": "تتم معالجة الاسم واسم الأم وتاريخ الميلاد في المتصفح.",
+  "disclaimer": "هذه قراءة ثقافية رمزية، ولا تقيس الشخصية أو تتنبأ بالمستقبل."
+},
+
   tr: {
     metaTitle: 'Ebced ve Numeroloji Platformu — Kadim İlim ve Pisagor Analizi',
     metaDesc: 'Büyük ve Küçük Ebced hesaplama, anne adıyla ebced, Pisagor numerolojisi, yaşam yolu ve iki kişilik sembolik uyum analizi.',
@@ -155,6 +193,16 @@ const langs = {
 };
 
 const EBCEd_GUIDE={
+  ar:{
+    label:'ما هو حساب الجُمّل؟',head:'القيم العددية للحروف',
+    explanation:'حساب الجُمّل طريقة تاريخية تربط كل حرف عربي بقيمة عددية. تتغير بعض القيم بين الترتيبين المشرقي والمغربي.',
+    features:['تحليل الحروف','مقارنة اسمين','قراءة شخصية','دلالات رمزية'],
+    numLabel:'ما هو علم الأعداد؟',numHead:'لغة الأعداد',numText:'يقدّم هذا التقليد قراءة رمزية للأرقام المستخرجة من الأسماء وتاريخ الميلاد.',
+    ctaEyebrow:'جرّب الحساب',ctaPrimary:'حساب الجُمّل',ctaPrimarySub:'اكتشف قيمة اسمك.',ctaCompare:'مقارنة شخصين',ctaCompareSub:'قارن بين القيم الرمزية لاسمين.',
+    numericHead:'ما الفرق بين الطريقتين؟',numeric:'يستخدم الجُمّل الحروف العربية، بينما يعتمد نظام فيثاغورس هنا على الحروف اللاتينية.',
+    stepsHead:'كيف تستخدم الأداة؟',steps:'أدخل اسمك بالأحرف اللاتينية ثم راجع الكتابة العربية واختر نظام الحساب.',
+    warning:'النتائج رمزية ولا تحكم على الأشخاص أو العلاقات.',linkPersonal:'افتح القراءة الشخصية',linkCompare:'قارن بين شخصين'
+  },
   tr:{
     label:'EBCED NEDİR?',head:'Kadim Harf İlmi: Ebced',
     explanation:'Ebced, Arap alfabesindeki harflere belirli sayısal değerler atayan tarihsel bir hesaplama geleneğidir. İsimlerin ve kelimelerin harf değerleri toplanarak sayısal karşılıkları bulunabilir. Bu yöntem tarihsel olarak edebiyat, tarih düşürme ve sembolik yorumlarda kullanılmıştır.',
@@ -276,7 +324,8 @@ function renderPersonBlock(id, legend, t) {
 
 export function ebcedPage(path, isPreview = true) {
   const isComparison = /\/(?:uyum|compatibility|symvatotita|compatibilidad|tawafuq)\/?$/.test(path);
-  const lang = path.startsWith('/en/') ? 'en'
+  const lang = path.startsWith('/ar/') ? 'ar'
+    : path.startsWith('/en/') ? 'en'
     : path.startsWith('/gr/') ? 'el'
     : path.startsWith('/es/') ? 'es'
     : 'tr';
@@ -291,7 +340,7 @@ export function ebcedPage(path, isPreview = true) {
   const currentEs = (isComparison ? compareUrls : personalUrls).es;
   const currentAr = (isComparison ? compareUrls : personalUrls).ar;
 
-  const homeHref = lang === 'en' ? '/en' : lang === 'el' ? '/gr' : lang === 'es' ? '/es' : '/';
+  const homeHref = lang === 'ar' ? '/ar' : lang === 'en' ? '/en' : lang === 'el' ? '/gr' : lang === 'es' ? '/es' : '/';
   const navPrefix = lang === 'tr' ? '' : lang === 'el' ? '/gr' : `/${lang}`;
   const navRoutes = {
     natal: `${navPrefix}${lang === 'tr' ? '/dogum-haritasi' : lang === 'en' ? '/birth-chart' : lang === 'el' ? '/genethlios-chartis' : '/carta-natal'}`,
@@ -1126,7 +1175,7 @@ export function ebcedPage(path, isPreview = true) {
         </div>
       </div>
       <figure class="ebced-hero-art">
-        <img src="/images/Mythborn_04_Isikli_Kitap_Hero.webp" width="1792" height="1024" decoding="async" alt="${esc(({tr:'Işıklı kadim kitap, pirinç usturlap ve astronomik gök küresini gösteren sahne',en:'Illuminated antique manuscript, brass astrolabe and armillary sphere',el:'Φωτισμένο αρχαίο βιβλίο, ορειχάλκινος αστρολάβος και σφαίρα',es:'Libro antiguo iluminado, astrolabio de latón y esfera armilar',ar:'مخطوطة مضيئة عتيقة واسطرلاب نحاسي وكرة فلكية'})[lang])}">
+        <picture><source srcset="/atelier/m27.webp" type="image/webp"><img src="/images/Mythborn_04_Isikli_Kitap_Hero.webp" width="1792" height="1024" decoding="async" alt=""></picture>
       </figure>
     </section>
 
@@ -1156,7 +1205,7 @@ export function ebcedPage(path, isPreview = true) {
         </div>
       </div>
       <figure class="ebced-guide-art">
-        <img src="/images/Mythborn_05_Ebced_Harf_Tablosu.webp" width="1792" height="1024" loading="lazy" decoding="async" alt="${esc(({tr:'Ebced harf tablosu, eski kitaplar ve altın feneri gösteren özgün sahne',en:'Original scene of an Abjad letter chart, antique books and a golden lantern',el:'Πρωτότυπη σκηνή με πίνακα γραμμάτων Αμπτζάντ και παλιά βιβλία',es:'Escena original de una tabla de letras Ábyad y libros antiguos',ar:'مشهد جدول حروف حساب الجمل والكتب القديمة ومصباح ذهبي'})[lang])}">
+        <picture><source srcset="/atelier/m22.webp" type="image/webp"><img src="/images/Mythborn_05_Ebced_Harf_Tablosu.webp" width="1792" height="1024" loading="lazy" decoding="async" alt=""></picture>
       </figure>
     </section>
 
@@ -1164,7 +1213,7 @@ export function ebcedPage(path, isPreview = true) {
     <section class="ebced-numerology" aria-labelledby="ebced-numerology-heading">
       <div class="ebced-numerology-left">
         <figure class="ebced-numerology-art">
-          <img src="/images/Mythborn_02_Altin_Kutsal_Geometri.webp" width="1024" height="1024" loading="lazy" decoding="async" alt="${esc(({tr:'Altın kutsal geometri ve yaşam çiçeği sembolü',en:'Golden sacred geometry flower of life pattern',el:'Χρυσή ιερή γεωμετρία',es:'Geometría sagrada dorada',ar:'هندسة مقدسة ذهبية ونمط زهرة الحياة'})[lang])}">
+          <picture><source srcset="/atelier/m18.webp" type="image/webp"><img src="/images/Mythborn_02_Altin_Kutsal_Geometri.webp" width="1024" height="1024" loading="lazy" decoding="async" alt=""></picture>
         </figure>
         <div class="ebced-numerology-copy">
           <span class="eyebrow">${esc(g.numLabel)}</span>

@@ -1,3 +1,4 @@
+import { photoCopy } from '../photography.js';
 // Mythborn 2027 — Consciousness, Carl Jung, Meditation & Sound Resonance Educational Library
 // Hub (/rehber) + 5 Deep Long-Form Educational Guides in 5 Locales (tr, en, el, es, ar)
 import { renderReadingCuration } from './jung.js';
@@ -1089,11 +1090,11 @@ const GUIDES_BY_LOCALE = {
 export const GUIDE_SLUGS = GUIDES_TR.map((g) => g.slug);
 
 const GUIDE_IMAGES = {
-  'rezonans-kanunu-nedir': '/images/Mythborn_02_Altin_Kutsal_Geometri.webp',
-  'spirituel-yasam-nedir': '/images/sanctuary-hero-2027.jpg',
-  'carl-jung-golge-ve-arketip': '/images/jung-hero-2027.jpg',
-  'meditasyon-ve-nefes-rehberi': '/images/Mythborn_01_Kozmik_Usturlap.webp',
-  'frekans-rezonans-ve-beyin-dalgalari': '/images/Mythborn_03_Usturlap_ve_Kadim_Kitap.webp'
+  'rezonans-kanunu-nedir': '/atelier/5.webp',
+  'spirituel-yasam-nedir': '/atelier/13.webp',
+  'carl-jung-golge-ve-arketip': '/atelier/portrait.webp',
+  'meditasyon-ve-nefes-rehberi': '/atelier/11.webp',
+  'frekans-rezonans-ve-beyin-dalgalari': '/atelier/16.webp'
 };
 
 const GUIDE_CATEGORIES = {
@@ -1362,7 +1363,7 @@ export const renderGuidesHubView = ({ locale = 'tr', guideBaseHref = '/rehber' }
   return `
   <div class="sanc-page guides-elite-page">
     <section class="sanc-hero sanc-hero-fullbleed guides-elite-hero">
-      <img class="sanc-hero-bg" src="/images/cinematic/knowledge/celestial-knowledge-library-1440.webp" alt="" width="1440" height="900" fetchpriority="high" decoding="async" aria-hidden="true">
+      <img class="sanc-hero-bg" src="/atelier/m18.webp" alt="" width="1440" height="900" fetchpriority="high" decoding="async" aria-hidden="true">
       <div class="astro-container sanc-center sanc-hero-content">
         <span class="sanc-eyebrow">✦ ${ui.heroEyebrow}</span>
         <h1 class="sanc-h1">${ui.heroH1}</h1>
@@ -1384,6 +1385,7 @@ export const renderGuidesHubView = ({ locale = 'tr', guideBaseHref = '/rehber' }
             <span class="sanc-kicker">✦ ${ui.kicker}</span>
             <h2 class="guides-section-h2">${ui.sectionH2}</h2>
           </div>
+          <div class="photo-tools"><input type="search" data-guide-search class="photo-search" aria-label="${photoCopy(locale).search}" placeholder="${photoCopy(locale).search}"><span role="status" data-no-guides hidden>${photoCopy(locale).empty}</span></div>
           <div class="guides-filter-bar" role="tablist" aria-label="${ui.filterAria}">
             ${ui.filters.map((f, i) => `
               <button type="button" class="guides-filter-pill${i === 0 ? ' is-active' : ''}" data-guide-filter="${f.key}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}">${f.label}</button>
@@ -1540,6 +1542,11 @@ export const renderGuideArticleView = ({ locale = 'tr', slug = '', guideBaseHref
 
     <section class="sanc-section">
       <div class="astro-container">
+        <div class="photo-tools">
+          <button class="photo-btn" type="button" data-theme="${photoCopy(locale).dark}" data-light="${photoCopy(locale).light}">${photoCopy(locale).dark}</button>
+          <button class="photo-btn" type="button" data-read="${photoCopy(locale).listen}" data-stop="${photoCopy(locale).stop}" data-error="${photoCopy(locale).unavailable}">${photoCopy(locale).listen}</button>
+          <span role="status" data-voice-status></span>
+        </div>
         <article class="guide-article-shell guide-article-elite" data-spotlight>
           ${g.sections.map((sec) => `
             <section class="guide-article-sec">

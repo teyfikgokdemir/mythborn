@@ -62,6 +62,16 @@ const catalog = {
     documentationUrl: `${SITE}/yaklasim`
   },
   entries: [
+    ...[
+      ['methodology', 'Methodology and ethics', '/en/approach', 'How Mythborn interprets symbols and calculates positions.', 'How are positions calculated?'],
+      ['birth-chart', 'Birth Chart', '/en/birth-chart', 'Calculate a natal chart using a date, time and location.', 'Where can I calculate my birth chart?']
+    ].map(([key, displayName, path, description, question]) => ({
+      identifier: 'urn:air:mythborn.co:website:' + key,
+      displayName, type: 'text/html', url: SITE + path, description,
+      tags: ['Mythborn','Astrology'], capabilities: ['discover-public-content'],
+      representativeQueries: [question], version: '1.0.0', updatedAt: '2026-12-18T00:00:00+03:00'
+    })),
+
     {
       "identifier": "urn:air:mythborn.co:website:homepage",
       "displayName": "Mythborn Homepage",
@@ -432,7 +442,7 @@ export const AI_FACT_SHEET_JSON = JSON.stringify({
     'Open-Source Ephemeris Astrology',
     'Abjad & Pythagorean Numerology'
   ],
-  resources: catalog.resources,
+  resources: catalog.entries.map(({displayName,url}) => ({displayName,url})),
   individualReader: false,
   personalAppointmentService: false,
   medicalAdvice: false,

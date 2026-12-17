@@ -2,7 +2,7 @@
 import { ASTROLOGY_LOCALES } from '../i18n.js';
 import { getRouteHref } from '../layout.js';
 import { calculatePlanetaryPositions, lookupCity, MAJOR_ASPECTS, normalizeLongitude, ENGINE_METADATA } from '../data-core.js';
-import { getSignCompendium } from '../zodiac-compendium.js';
+import { localToUtc } from '../../astrology.js';
 
 export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
   const t = ASTROLOGY_LOCALES[locale] || ASTROLOGY_LOCALES.tr;
@@ -10,17 +10,33 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
   const arrow = isRtl ? '←' : '→';
   const loc = locale === 'gr' ? 'el' : ['tr', 'en', 'el', 'es', 'ar'].includes(locale) ? locale : 'tr';
 
+  const [flow, ease, growth, tension, lights, solar, interactions, caution, aspects, timing] = {
+    tr:['Uyumlu Açılar','Üçgen ve sekstil temaslar','Gelişim ve gerilim','Kare ve karşıt temaslar','Işıklar uyumu','Güneş burcu dinamikleri','İki harita arasındaki belirgin açılar','Açılar semboliktir. İlişkinin geleceğini belirlemez.', ['Kavuşum','Sekstil','Kare','Üçgen','Karşıt'],'Saat girilmezse karşılaştırma 12.00 UTC üzerinden yapılır.'],
+    en:['Harmonious aspects','Trines and sextiles','Growth and tension','Squares and oppositions','Luminaries','Sun signs','Major aspects between charts','Symbolic aspects cannot predict the outcome of a relationship.', ['Conjunction','Sextile','Square','Trine','Opposition'],'Without a time, the comparison uses 12:00 UTC.'],
+    el:['Αρμονικές όψεις','Τρίγωνα και εξάγωνα','Ανάπτυξη και ένταση','Τετράγωνα και αντιθέσεις','Φώτα','Ηλιακά ζώδια','Κύριες όψεις μεταξύ των χαρτών','Οι συμβολικές όψεις δεν προβλέπουν την πορεία της σχέσης.', ['Σύνοδος','Εξάγωνο','Τετράγωνο','Τρίγωνο','Αντίθεση'],'Χωρίς ώρα η σύγκριση γίνεται στις 12:00 UTC.'],
+    es:['Aspectos armónicos','Trígonos y sextiles','Crecimiento y tensión','Cuadraturas y oposiciones','Luminarias','Signos solares','Aspectos principales entre cartas','Los aspectos son simbólicos y no predicen el futuro de la relación.', ['Conjunción','Sextil','Cuadratura','Trígono','Oposición'],'Si no indicas una hora, se usan las 12:00 UTC.'],
+    ar:['الجوانب المتناغمة','التثليث والتسديس','النمو والتوتر','التربيع والمقابلة','النيران','الأبراج الشمسية','أبرز الزوايا بين الخريطتين','الزوايا رمزية ولا تحدد مستقبل العلاقة.', ['اقتران','تسديس','تربيع','تثليث','مقابلة'],'عند غياب الوقت نعتمد الساعة 12:00 بالتوقيت العالمي.']
+  }[loc];
+  const safeValue = text => String(text).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const p1Date = searchParams.p1_date || '';
   const p1City = searchParams.p1_city || 'Istanbul';
   const p2Date = searchParams.p2_date || '';
   const p2City = searchParams.p2_city || 'Istanbul';
 
   let synastryResult = null;
+  let timeError = '';
+  const localTime = {tr:'Yerel doğum saati', en:'Local birth time',el:'Τοπική ώρα γέννησης',es:'Hora local de nacimiento',ar:'وقت الميلاد المحلي'}[loc];
+  const instant = (date, city, time) => {
+    if (!time) return new Date(date + 'T12:00:00Z');
+    const zone = lookupCity(city, {exact:true})?.timezone;
+    if (!zone) throw new Error('city');
+    return localToUtc(date,time,zone,{rejectAmbiguous:true});
+  };
 
   if (p1Date && p2Date && /^\d{4}-\d{2}-\d{2}$/.test(p1Date) && /^\d{4}-\d{2}-\d{2}$/.test(p2Date)) {
     try {
-      const p1Instant = new Date(`${p1Date}T12:00:00Z`);
-      const p2Instant = new Date(`${p2Date}T12:00:00Z`);
+      const p1Instant = instant(p1Date, p1City, searchParams.p1_time);
+      const p2Instant = instant(p2Date, p2City, searchParams.p2_time);
 
       const p1Planets = calculatePlanetaryPositions(p1Instant, locale);
       const p2Planets = calculatePlanetaryPositions(p2Instant, locale);
@@ -39,7 +55,7 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
                 p1Sign: a.sign,
                 p2: b.name,
                 p2Sign: b.sign,
-                type: asp.name,
+                type: aspects[MAJOR_ASPECTS.indexOf(asp)],
                 angle: asp.angle,
                 dist: Number(dist.toFixed(2)),
                 orb: Number(delta.toFixed(2)),
@@ -63,7 +79,7 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
         counts: { harmonious, challenging, total: crossAspects.length }
       };
     } catch {
-      // Graceful fallback
+      timeError = {tr:'Şehir ve doğum saatini kontrol et.',en:'Check the city and birth time.',el:'Έλεγξε την πόλη και την ώρα.',es:'Revisa la ciudad y la hora.',ar:'تحقق من المدينة ووقت الميلاد.'}[loc];
     }
   }
 
@@ -111,8 +127,10 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
     <section class="astro-section">
       <div class="astro-container">
         <div class="astro-form-card" style="max-width:880px; margin:0 auto">
-          <form action="${getRouteHref(locale, 'synastry')}" method="get" autocomplete="off">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px">
+          <p style="text-align:center">${timing}</p>
+          ${timeError ? '<p role="alert">'+timeError+'</p>' : ''}
+          <form action="${getRouteHref(locale, 'synastry')}" method="post" autocomplete="off">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,320px), 1fr)); gap:24px">
               <!-- 1. Kişi -->
               <div class="synastry-person-card">
                 <div class="synastry-person-head">
@@ -124,11 +142,13 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
                 </div>
                 <div class="astro-form-group">
                   <label for="p1-date">${locale === 'tr' ? 'Doğum Tarihi *' : locale === 'en' ? 'Date of Birth *' : locale === 'el' ? 'Ημερομηνία Γέννησης *' : locale === 'es' ? 'Fecha de Nacimiento *' : 'تاريخ الميلاد *'}</label>
-                  <input type="date" id="p1-date" name="p1_date" required value="${p1Date || '1992-05-14'}" autocomplete="off">
+                  <input type="date" id="p1-date" name="p1_date" required value="${safeValue(p1Date) || '1992-05-14'}" autocomplete="off">
+                  <label for="p1-time">${localTime}</label>
+                  <input id="p1-time" type="time" name="p1_time" value="${safeValue(searchParams.p1_time || '')}">
                 </div>
                 <div class="astro-form-group">
                   <label for="p1-city">${locale === 'tr' ? 'Doğum Şehri *' : locale === 'en' ? 'City of Birth *' : locale === 'el' ? 'Πόλη Γέννησης *' : locale === 'es' ? 'Ciudad de Nacimiento *' : 'مدينة الميلاد *'}</label>
-                  <input type="text" id="p1-city" name="p1_city" required value="${p1City || 'Istanbul'}" placeholder="${{tr:'İstanbul, Ankara, İzmir...',en:'London, New York, Paris...',el:'Αθήνα, Θεσσαλονίκη, Πάτρα...',es:'Madrid, Barcelona, Buenos Aires...',ar:'القاهرة، الرياض، دبي...'}[locale] || 'London, New York, Paris...'}" autocomplete="off">
+                  <input type="text" id="p1-city" name="p1_city" required value="${safeValue(p1City) || 'Istanbul'}" placeholder="${{tr:'İstanbul, Ankara, İzmir...',en:'London, New York, Paris...',el:'Αθήνα, Θεσσαλονίκη, Πάτρα...',es:'Madrid, Barcelona, Buenos Aires...',ar:'القاهرة، الرياض، دبي...'}[locale] || 'London, New York, Paris...'}" autocomplete="off">
                   <div class="natal-city-quick-picks" style="margin-top:6px">
                     <button type="button" onclick="document.getElementById('p1-city').value='Istanbul'">İstanbul</button>
                     <button type="button" onclick="document.getElementById('p1-city').value='Ankara'">Ankara</button>
@@ -149,11 +169,13 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
                 </div>
                 <div class="astro-form-group">
                   <label for="p2-date">${locale === 'tr' ? 'Doğum Tarihi *' : locale === 'en' ? 'Date of Birth *' : locale === 'el' ? 'Ημερομηνία Γέννησης *' : locale === 'es' ? 'Fecha de Nacimiento *' : 'تاريخ الميلاد *'}</label>
-                  <input type="date" id="p2-date" name="p2_date" required value="${p2Date || '1994-09-23'}" autocomplete="off">
+                  <input type="date" id="p2-date" name="p2_date" required value="${safeValue(p2Date) || '1994-09-23'}" autocomplete="off">
+                  <label for="p2-time">${localTime}</label>
+                  <input id="p2-time" type="time" name="p2_time" value="${safeValue(searchParams.p2_time || '')}">
                 </div>
                 <div class="astro-form-group">
                   <label for="p2-city">${locale === 'tr' ? 'Doğum Şehri *' : locale === 'en' ? 'City of Birth *' : locale === 'el' ? 'Πόλη Γέννησης *' : locale === 'es' ? 'Ciudad de Nacimiento *' : 'مدينة الميلاد *'}</label>
-                  <input type="text" id="p2-city" name="p2_city" required value="${p2City || 'Ankara'}" placeholder="${{tr:'Ankara, İstanbul, İzmir...',en:'Paris, Rome, Athens...',el:'Θεσσαλονίκη, Αθήνα, Ηράκλειο...',es:'Barcelona, Madrid, Bogotá...',ar:'دبي، القاهرة، بيروت...'}[locale] || 'Paris, Rome, Athens...'}" autocomplete="off">
+                  <input type="text" id="p2-city" name="p2_city" required value="${safeValue(p2City) || 'Ankara'}" placeholder="${{tr:'Ankara, İstanbul, İzmir...',en:'Paris, Rome, Athens...',el:'Θεσσαλονίκη, Αθήνα, Ηράκλειο...',es:'Barcelona, Madrid, Bogotá...',ar:'دبي، القاهرة، بيروت...'}[locale] || 'Paris, Rome, Athens...'}" autocomplete="off">
                   <div class="natal-city-quick-picks" style="margin-top:6px">
                     <button type="button" onclick="document.getElementById('p2-city').value='Ankara'">Ankara</button>
                     <button type="button" onclick="document.getElementById('p2-city').value='Istanbul'">İstanbul</button>
@@ -179,21 +201,21 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:28px">
               <div style="padding:18px; background:rgba(74,222,128,0.06); border:1px solid rgba(74,222,128,0.3); border-radius:12px; text-align:center">
                 <span style="font-size:24px; color:#4ade80">△</span>
-                <h4 style="margin:6px 0; color:#fff">Uyumlu Açılar</h4>
+                <h4 style="margin:6px 0; color:#fff">${flow}</h4>
                 <strong style="font-size:22px; color:#4ade80">${synastryResult.counts.harmonious}</strong>
-                <p style="font-size:12px; color:var(--muted); margin:4px 0 0">Üçgen ve Sekstil temaslar</p>
+                <p style="font-size:12px; color:var(--muted); margin:4px 0 0">${ease}</p>
               </div>
               <div style="padding:18px; background:rgba(251,146,60,0.06); border:1px solid rgba(251,146,60,0.3); border-radius:12px; text-align:center">
                 <span style="font-size:24px; color:#fb923c">□</span>
-                <h4 style="margin:6px 0; color:#fff">Gelişim / Gerilim</h4>
+                <h4 style="margin:6px 0; color:#fff">${growth}</h4>
                 <strong style="font-size:22px; color:#fb923c">${synastryResult.counts.challenging}</strong>
-                <p style="font-size:12px; color:var(--muted); margin:4px 0 0">Kare ve Karşıt temaslar</p>
+                <p style="font-size:12px; color:var(--muted); margin:4px 0 0">${tension}</p>
               </div>
               <div style="padding:18px; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:12px; text-align:center">
                 <span style="font-size:24px; color:var(--gold)">☉☽</span>
-                <h4 style="margin:6px 0; color:#fff">Işıklar Uyumu</h4>
+                <h4 style="margin:6px 0; color:#fff">${lights}</h4>
                 <strong style="font-size:14px; color:#fff">${synastryResult.p1Sun.sign} & ${synastryResult.p2Sun.sign}</strong>
-                <p style="font-size:12px; color:var(--muted); margin:4px 0 0">Güneş burcu dinamikleri</p>
+                <p style="font-size:12px; color:var(--muted); margin:4px 0 0">${solar}</p>
               </div>
             </div>
 
@@ -257,7 +279,7 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
             <!-- Çapraz Açı Tablosu -->
             <div style="padding:24px; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:16px">
               <h4 style="font-family:var(--font-serif); font-size:18px; color:#fff; margin-bottom:16px">
-                ✦ İki Harita Arasındaki Belirgin Açı Bağları
+                ✦ ${interactions}
               </h4>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px">
                 ${synastryResult.aspects.map(a => `
@@ -277,7 +299,7 @@ export const renderSynastryView = ({ locale = 'tr', searchParams = {} }) => {
 
             <div style="margin-top:24px; text-align:center">
               <p style="font-size:12px; color:var(--dim); max-width:620px; margin:0 auto">
-                ${ENGINE_METADATA.precision} · Sinastri açıları iki harita arasındaki sembolik uyum ve gerilim potansiyellerini gösterir; ilişkinin kaderini, davranışları veya geleceği kesin olarak belirlemez.
+                ${caution}
               </p>
             </div>
           </div>

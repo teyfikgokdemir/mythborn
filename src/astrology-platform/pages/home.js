@@ -1,3 +1,4 @@
+import { photoCopy } from '../photography.js';
 // Mythborn 2027 — Ground-Up Ultra-Elite Homepage
 // Consciousness, Carl Jung Depth Psychology, Live Meditation & Sound Resonance Sanctuary
 import { ASTROLOGY_LOCALES } from '../i18n.js';
@@ -565,6 +566,7 @@ const HOME_COPY = {
 export const renderHomeView = ({ locale = 'tr' } = {}) => {
   const t = ASTROLOGY_LOCALES[locale] || ASTROLOGY_LOCALES.tr;
   const loc = locale === 'gr' ? 'el' : ['tr', 'en', 'el', 'es', 'ar'].includes(locale) ? locale : 'tr';
+  const photo = photoCopy(loc);
   const c = HOME_COPY[loc] || HOME_COPY.en;
   const isRtl = t.dir === 'rtl';
   const arrow = isRtl ? '←' : '→';
@@ -578,16 +580,16 @@ export const renderHomeView = ({ locale = 'tr' } = {}) => {
   };
 
   const pillarImages = {
-    sanctuary: '/images/sanctuary-hero-2027.jpg',
-    jung: '/images/jung-hero-2027.jpg',
-    sanctuary_mixer: '/images/Mythborn_02_Altin_Kutsal_Geometri.webp',
-    guides: '/images/cinematic/knowledge/celestial-knowledge-library-960.webp'
+    sanctuary: '/atelier/11.webp',
+    jung: '/atelier/portrait.webp',
+    sanctuary_mixer: '/atelier/5.webp',
+    guides: '/atelier/m18.webp'
   };
   const toolImages = {
-    natal: '/images/cinematic/astrology/birth-chart-observatory-960.webp',
-    ebced: '/images/Mythborn_03_Usturlap_ve_Kadim_Kitap.webp',
-    synastry: '/images/cinematic/katina/katina-relationship-960.webp',
-    calendar: '/images/astrology/zodiac-celestial-tapestry.jpg'
+    natal: '/atelier/9.webp',
+    ebced: '/atelier/m27.webp',
+    synastry: '/atelier/m20.webp',
+    calendar: '/atelier/8.webp'
   };
 
   return `
@@ -595,28 +597,32 @@ export const renderHomeView = ({ locale = 'tr' } = {}) => {
     <!-- 1. Ground-Up 2027 Full-Bleed Vibrant Sanctuary Hero -->
     <section class="mb27-hero">
       <div class="mb27-hero-media" aria-hidden="true">
-        <img src="/images/sanctuary-hero-2027.jpg" alt="" width="1408" height="768" fetchpriority="high" decoding="async">
+        <picture><source media="(max-width:760px)" srcset="/atelier/valley-mobile.webp"><img src="/atelier/2.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async"></picture>
       </div>
       <div class="mb27-hero-aura" aria-hidden="true">
         <div class="mb27-orbit mb27-orbit-1"></div>
         <div class="mb27-orbit mb27-orbit-2"></div>
       </div>
       <div class="astro-container mb27-hero-inner">
-        <span class="sanc-eyebrow">✦ ${c.eyebrow}</span>
-        <h1 class="mb27-h1">${c.h1}</h1>
-        <p class="mb27-lead">${c.lead}</p>
+        <span class="sanc-eyebrow">${photo.topic}</span>
+        <h1 class="mb27-h1" aria-label="${c.h1}">${photo.first} <em>${photo.last}</em></h1>
+        <p class="mb27-lead">${photo.intro}</p>
         <div class="mb27-hero-actions">
           <a class="sanc-btn-gold" href="${sanctuaryHref}">
-            <span>${c.ctaPrimary}</span>
+            <span>${photo.start}</span>
             <span aria-hidden="true">${arrow}</span>
           </a>
-          <a class="sanc-btn-ghost" href="${getRouteHref(locale, 'jung')}">
-            <span>${c.ctaSecondary}</span>
+          <a class="sanc-btn-ghost" href="#pillars">
+            <span>${photo.explore}</span>
             <span aria-hidden="true">${arrow}</span>
           </a>
         </div>
-        <div class="mb27-telemetry" aria-label="Platform standards">
-          ${c.telemetry.map((item) => `<span>✦ ${item}</span>`).join('')}
+      </div>
+      <div class="photo-bar" data-names='${JSON.stringify(photo.scenes)}'>
+        <button type="button" class="photo-play" aria-pressed="false"><span data-play class="round" aria-hidden="true">▶</span><span><small>${photo.sound}</small><span data-label aria-live="polite">${photo.scenes[0]}</span></span></button>
+        <div dir="ltr"><span class="counter" data-count>01</span><span class="counter-end">03</span>
+          <button type="button" data-step="-1" class="round" aria-label="${photo.previous}">←</button>
+          <button type="button" data-step="1" class="round" aria-label="${photo.next}">→</button>
         </div>
       </div>
     </section>
@@ -753,7 +759,7 @@ export const renderHomeView = ({ locale = 'tr' } = {}) => {
           ${guides.map((g) => `
             <article class="mb27-card mb27-card-has-media" data-spotlight>
               <div class="mb27-card-media">
-                <img src="${g.image || '/images/cinematic/knowledge/celestial-knowledge-library-960.webp'}" alt="${g.title}" loading="lazy" decoding="async">
+                <img src="${g.image || '/atelier/m18.webp'}" alt="${g.title}" loading="lazy" decoding="async">
               </div>
               <div class="mb27-card-body">
                 <div>
@@ -818,6 +824,9 @@ export const renderHomeView = ({ locale = 'tr' } = {}) => {
 
     <!-- 6. Ethical Manifesto & Boundaries -->
     <section class="mb27-section" id="methodology">
+        <div class="mb27-telemetry" aria-label="Platform standards">
+          ${c.telemetry.map((item) => `<span>✦ ${item}</span>`).join('')}
+        </div>
       <div class="astro-container">
         <div class="mb27-ethics-panel" data-spotlight>
           <span class="sanc-eyebrow">✦ ${c.ethicsEyebrow}</span>

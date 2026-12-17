@@ -251,7 +251,7 @@ function normalizeToAscii(str) {
 function calculateNumerology(name, birthDate) {
   const clean = normalizeToAscii(name);
   const lettersArray = [...clean];
-  
+
   let totalExpression = 0;
   let totalSoulUrge = 0;
   let totalPersonality = 0;
@@ -430,6 +430,67 @@ function person(id, options) {
 
 // Multilingual translations and interpretation tables
 const I18N = {
+  ar: {
+  "personalSummary": "ملخص القراءة",
+  "abjadKebir": "الجُمّل الكبير",
+  "abjadSagir": "الجُمّل الصغير",
+  "withMother": "بإضافة اسم الأم",
+  "expressionNum": "عدد التعبير",
+  "lifePathNum": "مسار الحياة",
+  "soulUrgeNum": "الدافع الداخلي",
+  "personalityNum": "عدد الشخصية",
+  "birthdayNum": "عدد يوم الميلاد",
+  "personalYearNum": "السنة الشخصية",
+  "letterLedger": "الحروف والمجاميع التراكمية",
+  "char": "الحرف",
+  "val": "القيمة",
+  "smallVal": "القيمة الصغرى",
+  "cumulative": "المجموع التراكمي",
+  "uncounted": "حروف لم تدخل في الحساب",
+  "numerologyTitle": "الأعداد وفق نظام فيثاغورس",
+  "threeLayerTitle": "ثلاث زوايا للقراءة",
+  "layerA": "النتيجة الحسابية",
+  "layerB": "الرمز التقليدي",
+  "layerC": "القراءة العددية الحديثة",
+  "comparisonTitle": "مقارنة رمزية بين شخصين",
+  "combinedAbjad": "مجموع الاسمين",
+  "combinedReduction": "العدد المختزل",
+  "combinedMother": "مع اسمي الأمّين",
+  "sharedThemes": "موضوعات مشتركة",
+  "divergentThemes": "نقاط الاختلاف",
+  "strengths": "نقاط القوة",
+  "caution": "ما يحتاج إلى توازن",
+  "communication": "التواصل",
+  "neutralConclusion": "خلاصة",
+  "ethicalDisclaimer": "هذه أداة للتأمل ولا تتنبأ بمصير العلاقة.",
+  "printBtn": "طباعة التقرير أو حفظه بصيغة PDF",
+  "elementNames": {
+    "1": "النار",
+    "2": "الأرض",
+    "3": "الهواء",
+    "4": "الماء"
+  },
+  "elementDesc": {
+    "1": "المبادرة والحماس",
+    "2": "الصبر والثبات",
+    "3": "التواصل والفضول",
+    "4": "التعاطف والحدس"
+  },
+  "zodiacNames": {
+    "1": "الحمل",
+    "2": "الثور",
+    "3": "الجوزاء",
+    "4": "السرطان",
+    "5": "الأسد",
+    "6": "العذراء",
+    "7": "الميزان",
+    "8": "العقرب",
+    "9": "القوس",
+    "10": "الجدي",
+    "11": "الدلو",
+    "12": "الحوت"
+  }
+},
   tr: {
     personalSummary: 'Kişisel Sonuç Özeti',
     abjadKebir: 'Büyük Ebced (Ebced-i Kebîr)',
@@ -623,6 +684,7 @@ const I18N = {
 // Rich archetypal readings for 1-9 and master numbers 11, 22, 33
 const THEMES = {
   1: {
+    ar: {"title": "المبادرة", "symb": "يرمز إلى البداية.", "positive": "الاستقلال.", "care": "الإنصات للآخرين.", "question": "ما الذي ترغب في بدئه؟"},
     tr: {
       title: 'Öncülük, Bağımsız İrade ve Başlangıçlar',
       symb: 'Geleneksel olarak başlangıç noktası, tohum ve özgün iradeyle ilişkilendirilir.',
@@ -653,6 +715,7 @@ const THEMES = {
     }
   },
   2: {
+    ar: {"title": "الشراكة", "symb": "يرمز إلى الثنائية.", "positive": "التعاون.", "care": "احترام الحدود.", "question": "كيف تعبّر عن حاجتك؟"},
     tr: {
       title: 'Denge, Karşılıklı Uyum ve Sezgisel İşbirliği',
       symb: 'Geleneksel olarak aynalama, empati, diplomasi ve ortaklık sembolüdür.',
@@ -683,6 +746,7 @@ const THEMES = {
     }
   },
   3: {
+    ar: {"title": "التعبير", "symb": "يرمز إلى الإبداع.", "positive": "التواصل.", "care": "تجنّب التشتت.", "question": "ما الذي تريد قوله؟"},
     tr: {
       title: 'Yaratıcı İfade, İletişim ve Yaşama Sevinci',
       symb: 'Fikirlerin yeşermesi, sözün gücü ve estetik ifadeyle eşleştirilir.',
@@ -713,6 +777,7 @@ const THEMES = {
     }
   },
   4: {
+    ar: {"title": "النظام", "symb": "يرمز إلى الأساس.", "positive": "المثابرة.", "care": "المرونة.", "question": "ما العادة التي تدعمك؟"},
     tr: {
       title: 'İstikrar, Sağlam Temeller ve Sorumluluk',
       symb: 'Geleneksel olarak dört yön, sağlam yapı ve sabırlı emek sembolüdür.',
@@ -743,6 +808,7 @@ const THEMES = {
     }
   },
   5: {
+    ar: {"title": "التغيير", "symb": "يرمز إلى الحركة.", "positive": "الفضول.", "care": "التروّي.", "question": "ما الذي تود تجربته؟"},
     tr: {
       title: 'Değişim, Deneyim Açlığı ve Zihinsel Özgürlük',
       symb: 'Beş duyu, seyahat, dönüşüm ve esnek adaptasyonla ilişkilendirilir.',
@@ -773,6 +839,7 @@ const THEMES = {
     }
   },
   6: {
+    ar: {"title": "الرعاية", "symb": "يرمز إلى المسؤولية.", "positive": "العطاء.", "care": "رعاية الذات.", "question": "كيف تستريح؟"},
     tr: {
       title: 'Şefkat, Aile Bağı ve Uyumlu Sorumluluk',
       symb: 'Geleneksel olarak koruyuculuk, yuva, adalet ve estetik zarafet sembolüdür.',
@@ -803,6 +870,7 @@ const THEMES = {
     }
   },
   7: {
+    ar: {"title": "التأمل", "symb": "يرمز إلى البحث.", "positive": "التحليل.", "care": "تجنّب العزلة.", "question": "ما السؤال الذي يشغلك؟"},
     tr: {
       title: 'Derin Tefekkür, Hakikat Arayışı ve İçe Dönüş',
       symb: 'Geleneksel olarak yedi gök, bilgelik, araştırma ve manevi sırlarla ilişkilidir.',
@@ -833,6 +901,7 @@ const THEMES = {
     }
   },
   8: {
+    ar: {"title": "الإدارة", "symb": "يرمز إلى القوة.", "positive": "التخطيط.", "care": "تقاسم المسؤولية.", "question": "كيف توزّع مهامك؟"},
     tr: {
       title: 'Adalet, Somut Güç ve Stratejik Ustalık',
       symb: 'Maddi ile manevinin kesişimi, terazi adaleti ve somutlaşan otorite.',
@@ -863,6 +932,7 @@ const THEMES = {
     }
   },
   9: {
+    ar: {"title": "العطاء", "symb": "يرمز إلى اكتمال الدورة.", "positive": "التعاطف.", "care": "تقبّل النهايات.", "question": "ماذا تريد أن تترك خلفك؟"},
     tr: {
       title: 'Evrensel Bilinç, Olgunluk ve Tamamlanma',
       symb: 'Döngülerin son halkası, kapsayıcı bilgelik ve geçmişi geride bırakma erdemi.',
@@ -893,6 +963,7 @@ const THEMES = {
     }
   },
   11: {
+    ar: {"title": "الإلهام", "symb": "يرمز إلى الحدس.", "positive": "الانتباه.", "care": "الهدوء.", "question": "متى تصغي لنفسك؟"},
     tr: {
       title: 'Usta Sayı 11/2: Sezgisel İlham ve Işık Taşıyıcılığı',
       symb: 'İki birin yan yana gelişi; yüksek sezgisel algı, ilham ve manevi duyarlılık.',
@@ -923,6 +994,7 @@ const THEMES = {
     }
   },
   22: {
+    ar: {"title": "البناء", "symb": "يرمز إلى الإنجاز.", "positive": "التنفيذ.", "care": "الواقعية.", "question": "ما خطوتك التالية؟"},
     tr: {
       title: 'Usta Sayı 22/4: Usta Mimar ve Büyük İnşa Gücü',
       symb: 'En yüksek idealleri yeryüzünde somut, kurumsal ve kalıcı sistemlere dönüştürme.',
@@ -953,6 +1025,7 @@ const THEMES = {
     }
   },
   33: {
+    ar: {"title": "الخدمة", "symb": "يرمز إلى الرعاية.", "positive": "المساندة.", "care": "عدم الإنهاك.", "question": "متى تطلب المساعدة؟"},
     tr: {
       title: 'Usta Sayı 33/6: Evrensel Rehberlik ve Karşılıksız Hizmet',
       symb: 'Kutsal sevgi, şefkatin en üst ifadesi ve insanlığın acılarını dindirme gayreti.',
@@ -1045,9 +1118,9 @@ function renderPersonCard(p, loc, titlePrefix = '') {
         <div>
           ${titlePrefix ? `<span class="card-prefix">${esc(titlePrefix)}</span>` : ''}
           <h2 class="person-title">${esc(p.name)}</h2>
-          ${p.mother ? `<p class="mother-sub">${esc(p.mother)} evladı</p>` : ''}
+          ${p.mother ? `<p class="mother-sub">${esc(p.mother)}</p>` : ''}
         </div>
-        <span class="card-method-tag">${loc === 'tr' ? 'Harf değeri analizi' : loc === 'es' ? 'Análisis de letras' : loc === 'el' ? 'Ανάλυση γραμμάτων' : 'Letter value analysis'}</span>
+        <span class="card-method-tag">${loc === 'ar' ? 'تحليل الحروف' : loc === 'tr' ? 'Harf değeri analizi' : loc === 'es' ? 'Análisis de letras' : loc === 'el' ? 'Ανάλυση γραμμάτων' : 'Letter value analysis'}</span>
       </div>
 
       <div class="arabic-display-box" dir="rtl" lang="ar">
@@ -1101,6 +1174,20 @@ function renderSymbolicNote(p,loc,t){
 
 
 const EXPLAINED_METRICS={
+ ar:{
+ title:'افهم أرقامك',intro:'راجع القيم وطريقة حساب كل منها.',
+ greater:['الجُمّل الكبير','نجمع قيم الحروف العربية.','حساب تاريخي للحروف.'],
+ lesser:['الجُمّل الصغير','نختزل كل قيمة إلى رقم من ١ إلى ٩ ثم نجمعها.','إحدى طرق حساب الجُمّل الصغير.'],
+ maternal:['مع اسم الأم','نضيف قيمة اسم الأم إلى قيمة الاسم.','حساب تقليدي اختياري.'],
+ expression:['التعبير','نجمع قيم الحروف اللاتينية وفق جدول فيثاغورس.','يرتبط رمزياً بطريقة التعبير.'],
+ soul:['الدافع الداخلي','نجمع قيم الحروف الصوتية.','يرمز إلى الرغبات.'],
+ personality:['الشخصية','نجمع قيم الحروف الساكنة.','صورة رمزية للتعبير الخارجي.'],
+ life:['مسار الحياة','نختزل أرقام تاريخ الميلاد ونجمعها.','موضوعات رمزية عامة.'],
+ year:['السنة الشخصية','نحسب أرقام يوم الميلاد وشهره والسنة الحالية.','موضوع سنوي رمزي.'],
+ raw:'المجموع الأولي',root:'العدد النهائي',how:'طريقة الحساب',meaning:'الدلالة الرمزية',theme:'دلالة العدد',
+ summaryTitle:'خلاصة النتائج',summaryIntro:'ماذا تعني الأعداد؟',summaryEnding:'هذه قراءة رمزية لا تقيس الشخصية ولا تتنبأ بالمستقبل.',
+ compareTitle:'خلاصة المقارنة',compareNote:'لا تقيس الأعداد المشاعر أو نجاح العلاقة.'
+ },
  tr:{
  title:'Rakamların Anlamı',intro:'Her sonucun neyi gösterdiğini ve hangi işlemle hesaplandığını aşağıdan inceleyebilirsin.',
  greater:['Büyük Ebced','Arap harflerinin klasik sayısal değerleri toplanır.','Bu tarihsel bir harf-sayı hesabıdır; tek başına kişilik veya gelecek göstermez.'],
@@ -1208,7 +1295,7 @@ function renderAbjadLedger(p, label, loc) {
   return `
     <details class="ledger-details">
       <summary class="ledger-summary">
-        <span>✦ ${esc(label)} (${p.parts.length} ${t.char} · Toplam: <strong>${p.total}</strong>)</span>
+        <span>✦ ${esc(label)} (${p.parts.length} ${t.char} · ∑ <strong>${p.total}</strong>)</span>
       </summary>
       <div class="table-responsive">
         <table class="ledger-table">
@@ -1247,10 +1334,10 @@ function renderThreeLayerInterpretation(p, loc) {
       <div class="interp-layer layer-math">
         <h4 class="layer-title">${t.layerA}</h4>
         <p class="layer-body">
-          <strong>${esc(p.arabic)}</strong> metninin harf toplamı <strong>${p.a.total}</strong> olarak hesaplanmıştır.
-          Rakamlar tek basamağa indirgendiğinde temel sayısal kök <strong>${reduce(p.a.total, false)}</strong> 
-          ${root !== reduce(p.a.total, false) ? `(Usta Sayı potansiyeli: <strong>${root}</strong>)` : ''} değerine ulaşır.
-          ${p.m.parts.length ? `Anne adıyla birleşik ebced toplamı: <strong>${p.full}</strong>.` : ''}
+          <strong>${esc(p.arabic)}</strong> · ${t.abjadKebir} <strong>${p.a.total}</strong>
+          · ${EXPLAINED_METRICS[loc].root} <strong>${reduce(p.a.total,false)}</strong>
+          ${root !== reduce(p.a.total,false) ? '('+root+')' : ''}
+          ${p.m.parts.length ? t.withMother+' '+p.full : ''}
         </p>
       </div>
 
@@ -1269,10 +1356,10 @@ function renderThreeLayerInterpretation(p, loc) {
         <h4 class="layer-title">${t.layerC} (${root})</h4>
         <h5 class="theme-subtitle">${esc(theme.title)}</h5>
         <div class="theme-content">
-          <p><strong>Geleneksel Güçlü Yön:</strong> ${esc(theme.positive)}</p>
-          <p><strong>Denge Alanı / Dikkat Teması:</strong> ${esc(theme.care)}</p>
+          <p><strong>${t.strengths}</strong> ${esc(theme.positive)}</p>
+          <p><strong>${t.caution}</strong> ${esc(theme.care)}</p>
           <div class="reflection-box">
-            <strong>Tefekkür Sorusu:</strong>
+            <strong>${EXPLAINED_METRICS[loc].theme}</strong>
             <em>"${esc(theme.question)}"</em>
           </div>
         </div>
@@ -1336,27 +1423,27 @@ function renderComparisonSection(p1, p2, loc) {
       <div class="comparison-sections">
         <div class="comp-block">
           <h4>✦ ${t.sharedThemes}</h4>
-          <p><strong>${esc(theme.title)}:</strong> ${esc(theme.symb)} İki ismin birleşen sayısal frekansı, müşterek yaşam alanında bu temel temayı görünür kılar.</p>
+          <p><strong>${esc(theme.title)}:</strong> ${esc(theme.symb)}</p>
         </div>
 
         <div class="comp-block">
-          <h4>✦ Mizaç ve Element Dinamiği</h4>
-          <p>${elementDynamic}</p>
+          <h4>✦ ${SYMBOL_INFO[loc].element}</h4>
+          <p>${loc==='tr'?elementDynamic:t.elementNames[el1]+' · '+t.elementNames[el2]}</p>
         </div>
 
         <div class="comp-block">
           <h4>✦ ${t.strengths}</h4>
-          <p>${esc(theme.positive)} İlişkide birbirini motive eden ve yapıcı birlikteliği besleyen doğal alan burasıdır.</p>
+          <p>${esc(theme.positive)}</p>
         </div>
 
         <div class="comp-block">
           <h4>✦ ${t.caution}</h4>
-          <p>${esc(theme.care)} Karşılıklı beklentilerin zorlandığı anlarda bu hassasiyet gözetilmelidir.</p>
+          <p>${esc(theme.care)}</p>
         </div>
 
         <div class="comp-block">
           <h4>✦ ${t.communication}</h4>
-          <p>İletişimde kesin yargılardan kaçınarak şu ortak tefekkür sorusu üzerinde durulabilir:</p>
+
           <div class="reflection-box">
             <em>"${esc(theme.question)}"</em>
           </div>
@@ -1364,7 +1451,7 @@ function renderComparisonSection(p1, p2, loc) {
 
         <div class="comp-block conclusion-block">
           <h4>✦ ${t.neutralConclusion}</h4>
-          <p>Sayılar ve harfler insan iradesinin yerine geçmez; ilişkinin başarısını tarafların karşılıklı saygısı, sabrı ve emeği belirler.</p>
+          <p>${EXPLAINED_METRICS[loc].compareNote}</p>
           <p class="ethical-notice-badge">⚖ ${t.ethicalDisclaimer}</p>
         </div>
       </div>
@@ -1422,11 +1509,7 @@ if (form) {
         shadda: getOpt('shadda') || 'once'
       };
 
-      const path = window.location.pathname;
-      const loc = path.startsWith('/en/') ? 'en'
-        : path.startsWith('/gr/') ? 'el'
-        : path.startsWith('/es/') ? 'es'
-        : 'tr';
+      const loc = document.documentElement.lang;
 
       const p1 = person('a', options);
       const p2 = isCompare ? person('b', options) : null;
@@ -1434,10 +1517,10 @@ if (form) {
       let html = '';
 
       // 1. Person A
-      html += renderPersonCard(p1, loc, isCompare ? '1. Kişi / Person 1' : '');
-      html += renderAbjadLedger(p1.a, 'Ebced Dökümü (Ad Soyad)', loc);
+      html += renderPersonCard(p1, loc, isCompare ? '#1' : '');
+      html += renderAbjadLedger(p1.a, I18N[loc].letterLedger, loc);
       if (p1.m.parts.length) {
-        html += renderAbjadLedger(p1.m, 'Ebced Dökümü (Anne Adı)', loc);
+        html += renderAbjadLedger(p1.m, I18N[loc].withMother, loc);
       }
       html += renderReadableExplanation(p1, loc);
       html += renderThreeLayerInterpretation(p1, loc);
@@ -1445,10 +1528,10 @@ if (form) {
       // 2. Person B (if comparison)
       if (p2) {
         html += '<hr class="person-divider">';
-        html += renderPersonCard(p2, loc, '2. Kişi / Person 2');
-        html += renderAbjadLedger(p2.a, 'Ebced Dökümü (2. Kişi Ad Soyad)', loc);
+        html += renderPersonCard(p2, loc, '#2');
+        html += renderAbjadLedger(p2.a, I18N[loc].letterLedger, loc);
         if (p2.m.parts.length) {
-          html += renderAbjadLedger(p2.m, 'Ebced Dökümü (2. Kişi Anne Adı)', loc);
+          html += renderAbjadLedger(p2.m, I18N[loc].withMother, loc);
         }
         html += renderReadableExplanation(p2, loc);
         html += renderThreeLayerInterpretation(p2, loc);
