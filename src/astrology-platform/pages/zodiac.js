@@ -4,69 +4,6 @@ import { getRouteHref } from '../layout.js';
 import { ZODIAC_COMPENDIUM } from '../zodiac-compendium.js';
 import { getToolSeo } from '../seo-content.js';
 
-const credits = [
-  [
-    "Jwanamaker",
-    "3.0",
-    "New_Mexico_Bighorn_Sheep.JPG"
-  ],
-  [
-    "Philip Halling / Geograph",
-    "2.0",
-    "A_Friesian_Bull%2C_Llandeilo_Graban_-_geograph.org.uk_-_579885.jpg"
-  ],
-  [
-    "William A. Macis",
-    "",
-    "Mauch_Twins.jpg"
-  ],
-  [
-    "© Hans Hillewaert",
-    "4.0",
-    "Cancer_pagurus.jpg"
-  ],
-  [
-    "Giles Laurent",
-    "4.0",
-    "020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
-  ],
-  [
-    "kallerna",
-    "4.0",
-    "Vehn%C3%A4pelto_6.jpg"
-  ],
-  [
-    "Poussin jean",
-    "3.0",
-    "Balance_%C3%A0_tabac_1850.JPG"
-  ],
-  [
-    "Shantanu Kuveskar",
-    "4.0",
-    "Scorpion_Photograph_By_Shantanu_Kuveskar.jpg"
-  ],
-  [
-    "RX-Guru / Saibo",
-    "3.0",
-    "ArcheryGermanyEarly1980s-2.jpg"
-  ],
-  [
-    "Giles Laurent",
-    "4.0",
-    "003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg"
-  ],
-  [
-    "Diego Delso, delso.photo",
-    "4.0",
-    "Cascada_Dynjandi%2C_Vestfir%C3%B0ir%2C_Islandia%2C_2014-08-14%2C_DD_136-138_HDR.JPG"
-  ],
-  [
-    "Asturio Cantabrio",
-    "4.0",
-    "Ojiya_Nishikigoi_no_Sato_ac_%283%29.jpg"
-  ]
-];
-
 export const renderZodiacIndexView = ({ locale = 'tr', searchParams = {} }) => {
   const t = ASTROLOGY_LOCALES[locale] || ASTROLOGY_LOCALES.tr;
   const isRtl = t.dir === 'rtl';
@@ -75,7 +12,6 @@ export const renderZodiacIndexView = ({ locale = 'tr', searchParams = {} }) => {
   const requestedSign = searchParams.sign || 'koc';
   const activeSlug = ZODIAC_COMPENDIUM[requestedSign] ? requestedSign : 'koc';
   const photoIndex = Math.max(0,ZODIAC_SIGNS.findIndex(s => s.slug === activeSlug));
-  const [author,license,file] = credits[photoIndex];
   const activeData = ZODIAC_COMPENDIUM[activeSlug];
   const activeSignMeta = ZODIAC_SIGNS.find(s => s.slug === activeSlug) || ZODIAC_SIGNS[0];
 
@@ -197,8 +133,7 @@ export const renderZodiacIndexView = ({ locale = 'tr', searchParams = {} }) => {
           <div class="zodiac-dossier-hero">
             <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap">
               <figure class="zodiac-photo">
-                <img src="/atelier/z${photoIndex}.webp" alt="${activeSignName}">
-                <figcaption dir="ltr" class="photo-credit"><a href="https://commons.wikimedia.org/wiki/File:${file}">${author}</a> · ${license?`<a href="https://creativecommons.org/licenses/by-sa/${license}/">CC BY-SA ${license}</a>`:'Public domain'} · Wikimedia Commons · WebP / crop</figcaption>
+                <img src="/atelier/z${photoIndex}.webp?v=celestial" width="724" height="543" decoding="async" alt="${activeSignName}">
               </figure>
               <div>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px">

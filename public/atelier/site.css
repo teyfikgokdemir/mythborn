@@ -66,8 +66,7 @@ body.photo-focus{overflow:hidden}
 [data-photo=zodiac] .zodiac-dossier-hero>div{flex:1;display:grid!important;grid-template-columns:1.1fr 1fr;gap:3vw!important}
 [data-photo=zodiac] .zodiac-dossier-hero>div>div>div{flex-wrap:wrap}
 .zodiac-photo{margin:0}
-.zodiac-photo img{width:100%;aspect-ratio:1.35;object-fit:cover;border-radius:8px}
-.zodiac-photo a{text-decoration:underline;color:inherit}
+.zodiac-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:8px}
 [data-photo=guides] .guide-article-shell:not(.photo-dark){background:var(--paper);color:#292922}
 [data-photo=guides] .guide-article-shell:not(.photo-dark) :is(h2,h3,h4,p,li,blockquote,summary){color:#292922}
 [data-photo=guides] .guide-article-shell:not(.photo-dark) a{color:#714f29;text-decoration:underline}
