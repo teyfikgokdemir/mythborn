@@ -63,10 +63,37 @@ body.photo-focus{overflow:hidden}
 [data-photo=ebced] #main-content .ebced-hero-art img{object-fit:cover;opacity:1}
 [data-photo=zodiac] #main-content .astro-hero,[data-photo=zodiac] #dossier{background:#101b1b!important}
 [data-photo=zodiac] .zodiac-dossier-card{background:transparent;box-shadow:none;border:0}
-[data-photo=zodiac] .zodiac-dossier-hero>div{flex:1;display:grid!important;grid-template-columns:1.1fr 1fr;gap:3vw!important}
-[data-photo=zodiac] .zodiac-dossier-hero>div>div>div{flex-wrap:wrap}
-.zodiac-photo{margin:0}
-.zodiac-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:8px}
+[data-photo=zodiac] #main-content .astro-hero{min-height:0!important;padding-block:48px 16px!important}
+[data-photo=zodiac] #dossier{scroll-margin-block-start:0;padding-bottom:40px}
+[data-photo=zodiac] #dossier .zodiac-selector-scroll{margin:0 auto;padding:18px 0 26px!important}
+.sign-hero{position:relative;isolation:isolate;overflow:hidden;background:#041013;border-block:1px solid #cba76344}
+.sign-hero .zodiac-photo{position:absolute;inset:0;margin:0;z-index:-1;background:linear-gradient(90deg,#031112df,#020c0f88),url(12.webp) center/cover}
+.sign-hero img{display:block;position:absolute;inset-inline-end:0;top:0;height:100%;width:auto;max-width:68%;object-fit:cover;mask-image:linear-gradient(to right,transparent,#000 24%)}
+.sign-hero .sign-inner{display:flex;align-items:center;min-height:clamp(410px,44vw,880px);padding-block:52px!important}
+.sign-copy{width:46%;padding-inline-start:4%;text-align:start;text-shadow:0 2px 14px #0009}
+.sign-meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:#edce93;text-transform:uppercase;font-size:12px;letter-spacing:.15em;font-weight:600}
+.sign-meta span+span:before{content:"✦";margin-inline-end:12px;color:#d8b77f}
+[data-photo=zodiac] #main-content #sign-heading{font-size:clamp(54px,6vw,106px)!important;line-height:1.04;color:#fff7e8;margin:22px 0 10px}
+.sign-archetype{font:italic 500 clamp(25px,2.3vw,44px)/1.18 var(--display);color:#ffdfa4;text-wrap:balance}
+.sign-dates{font-size:15px;color:#f5eee4;margin:20px 0 30px}
+.sign-copy .astro-cta-gold{display:inline-flex!important;align-items:center;justify-content:center;gap:14px;max-width:100%;white-space:normal;text-align:center;padding:15px 24px;border-radius:40px;background:#efd4a2;color:#181712;text-shadow:none;font-size:14px;letter-spacing:0}
+.sign-copy .astro-cta-gold:hover{background:#ffe9bc}
+[dir=rtl] .sign-hero img{mask-image:linear-gradient(to left,transparent,#000 24%)}
+[dir=rtl] .sign-meta{letter-spacing:0}
+@media(prefers-reduced-motion:no-preference){
+ .sign-hero .zodiac-photo{animation:sign-arrive .75s cubic-bezier(.16,1,.3,1) both}
+ @keyframes sign-arrive{from{transform:translateX(20%);opacity:0}to{transform:translateX(0);opacity:1}}
+}
+@media(max-width:800px){
+ .sign-hero .sign-inner{min-height:0;padding-block:62vw 30px!important}
+ .sign-hero .zodiac-photo img{height:auto;width:100%;max-width:none;mask-image:linear-gradient(black 53%,transparent 100%)}
+ .sign-hero .zodiac-photo{background:#041013}
+ .sign-copy{width:100%;padding:0;text-align:center}
+ .sign-meta{justify-content:center;font-size:11px;gap:8px}
+ [data-photo=zodiac] #main-content #sign-heading{font-size:clamp(40px,10vw,66px)!important;margin:12px 0 6px}
+ .sign-archetype{font-size:24px}
+ .sign-dates{margin:14px 0 20px}
+}
 [data-photo=guides] .guide-article-shell:not(.photo-dark){background:var(--paper);color:#292922}
 [data-photo=guides] .guide-article-shell:not(.photo-dark) :is(h2,h3,h4,p,li,blockquote,summary){color:#292922}
 [data-photo=guides] .guide-article-shell:not(.photo-dark) a{color:#714f29;text-decoration:underline}
@@ -87,8 +114,6 @@ html[dir=rtl] [data-photo] #main-content :is(h1,h2,h3,small,em,.sanc-eyebrow){le
  [data-photo=jung] .sanc-hero{grid-template-columns:1fr}
  [data-photo=jung] .sanc-hero img.sanc-hero-bg{height:48svh;min-height:320px}
  [data-photo=jung] .sanc-hero .sanc-hero-content{text-align:center;padding:38px 6vw}
- [data-photo=zodiac] .zodiac-dossier-hero>div{grid-template-columns:1fr}
- [data-photo=zodiac] .zodiac-dossier-hero{flex-direction:column}
  .photo-choices{gap:6px}.photo-choices button{width:28%;font-size:11px}
  [data-photo] #main-content :is(h1,h2,h3,.sanc-lead,.mb27-lead){white-space:normal!important;text-wrap:balance}
 }
