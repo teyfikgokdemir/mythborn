@@ -10,7 +10,7 @@ export const renderZodiacIndexView = ({ locale = 'tr', searchParams = {} }) => {
   const arrow = isRtl ? '←' : '→';
 
   const requestedSign = searchParams.sign || 'koc';
-  const activeSlug = ZODIAC_COMPENDIUM[requestedSign] ? requestedSign : 'koc';
+  const activeSlug = ZODIAC_SIGNS.some(sign => sign.slug === requestedSign) ? requestedSign : 'koc';
   const photoIndex = Math.max(0,ZODIAC_SIGNS.findIndex(s => s.slug === activeSlug));
   const activeData = ZODIAC_COMPENDIUM[activeSlug];
   const activeSignMeta = ZODIAC_SIGNS.find(s => s.slug === activeSlug) || ZODIAC_SIGNS[0];
@@ -54,7 +54,7 @@ export const renderZodiacIndexView = ({ locale = 'tr', searchParams = {} }) => {
     const isCur = s.slug === activeSlug;
     const sName = s[loc] || s.tr;
     return `
-      <a href="${getRouteHref(locale, 'zodiac')}?sign=${s.slug}#dossier" class="zodiac-pill-item ${isCur ? 'is-active' : ''}">
+      <a href="${getRouteHref(locale, 'zodiac')}?sign=${s.slug}#dossier" ${isCur ? 'aria-current="page"' : ''} class="zodiac-pill-item ${isCur ? 'is-active' : ''}">
         <span class="zodiac-pill-glyph" aria-hidden="true">${s.symbol}</span>
         <span class="zodiac-pill-label">${sName}</span>
       </a>
@@ -118,39 +118,33 @@ export const renderZodiacIndexView = ({ locale = 'tr', searchParams = {} }) => {
         <h1>${t.sections.zodiacTitle}</h1>
         <p class="astro-hero-lead">${{tr:'Her burç; yaşamın farklı bir arzusunu, ışığını ve gölgesini temsil eden kadim bir arketiptir. Kendinizi, partnerinizi ve sevdiklerinizi yüzeysel genellemelerle değil, derin psikolojik boyutlarıyla keşfedin.',en:'Each sign is a timeless archetype carrying distinct light, shadow and soul desires. Explore psychological depths rather than superficial stereotypes.',el:'Κάθε ζώδιο είναι ένα διαχρονικό αρχέτυπο που φέρει φως, σκιά και βαθύτερες επιθυμίες.',es:'Cada signo es un arquetipo atemporal con luz, sombra y aspiraciones esenciales.',ar:'كل برج هو نموذج أصيل خالد يحمل النور والظل والدوافع النفسية العميقة.'}[locale] || t.sections.zodiacSub}</p>
 
-        <!-- 12 Burç Hızlı Gezinti Çubuğu -->
-        <div class="zodiac-selector-scroll">
-          ${selectorHtml}
-        </div>
       </div>
     </section>
 
-    <!-- Seçili Burcun Derinlemesine Arketip Dosyası (Deep-Dive Dossier) -->
-    <section class="astro-section" id="dossier" style="padding-top:20px; padding-bottom:40px">
+    <section id="dossier" aria-labelledby="sign-heading">
+      <nav class="astro-container zodiac-selector-scroll" aria-label="${roles[3]}">
+        ${selectorHtml}
+      </nav>
+      <div class="sign-hero">
+        <figure class="zodiac-photo">
+          <img src="/atelier/z${photoIndex}.webp?v=celestial" width="724" height="543" fetchpriority="high" alt="${activeSignName}">
+        </figure>
+        <div class="astro-container sign-inner">
+          <div class="sign-copy">
+            <div class="sign-meta">
+              <span>${elementLabel}</span><span>${qualityLabel}</span><span>${rulerLabel}</span>
+            </div>
+            <h2 id="sign-heading">${loc === 'tr' ? activeSignName + ' Burcu' : loc === 'ar' ? 'برج ' + activeSignName : activeSignName}</h2>
+            <div class="sign-archetype">${activeArchetype}</div>
+            <div class="sign-dates">${datesLabel}</div>
+            <a href="${getRouteHref(locale, 'natal')}" class="astro-cta-gold" >
+              <span>${{tr:`${activeSignName} Haritanı Çıkar`,en:`Generate ${activeSignName} Chart`,el:`Γενέθλιος Χάρτης για ${activeSignName}`,es:`Generar Carta de ${activeSignName}`,ar:`استخرج خريطة ${activeSignName}`}[locale] || t.menu.ctaQuick}</span>
+              <span aria-hidden="true">${arrow}</span></a>
+          </div>
+        </div>
+      </div>
       <div class="astro-container">
         <div class="zodiac-dossier-card">
-          <!-- Dosya Başlığı -->
-          <div class="zodiac-dossier-hero">
-            <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap">
-              <figure class="zodiac-photo">
-                <img src="/atelier/z${photoIndex}.webp?v=celestial" width="724" height="543" decoding="async" alt="${activeSignName}">
-              </figure>
-              <div>
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px">
-                  <span class="zodiac-element-tag element-${activeData.element}">${elementLabel.toUpperCase()}</span>
-                  <span class="zodiac-quality-tag">${qualityLabel.toUpperCase()}</span>
-                  <span class="zodiac-ruler-tag">🪐 ${rulerLabel}</span>
-                </div>
-                <h2 class="zodiac-dossier-title">${activeSignName} ${{tr:'Burcu',en:'Archetype',el:'Ζώδιο',es:'Signo',ar:'برج'}[locale] || 'Sign'}: ${activeArchetype}</h2>
-                <span class="zodiac-dossier-dates">${datesLabel}</span>
-              </div>
-            </div>
-            <a href="${getRouteHref(locale, 'natal')}" class="astro-cta-gold" style="margin-left:auto">
-              <span>${{tr:`${activeSignName} Haritanı Çıkar`,en:`Generate ${activeSignName} Chart`,el:`Γενέθλιος Χάρτης για ${activeSignName}`,es:`Generar Carta de ${activeSignName}`,ar:`استخرج خريطة ${activeSignName}`}[locale] || t.menu.ctaQuick}</span>
-              <span aria-hidden="true">${arrow}</span>
-            </a>
-          </div>
-
           <!-- 1. Ruhsal Öz & Çekirdek Portre -->
           <div class="zodiac-dossier-block">
             <h4 class="zodiac-dossier-block-title">✦ ${{tr:'Ruhsal Çekirdek & Yaşam Motivasyonu',en:'Soul Essence & Core Drive',el:'Πυρήνας Ύπαρξης & Κινητήριος Δύναμη',es:'Esencia Espiritual y Motivación Vital',ar:'الجوهر الروحي والدافع الأساسي'}[locale] || 'Soul Essence & Core Drive'}</h4>
