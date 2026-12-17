@@ -1,4 +1,5 @@
-import worker from '../src/app-router.js';
+import worker from '../src/analytics-router.js';
+import { discoveryPaths, validateDiscovery } from './validate-discovery.mjs';
 import { getRouteHref } from '../src/astrology-platform/layout.js';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -129,6 +130,18 @@ for (const path of ['/.well-known/ai-catalog.json', '/.well-known/agent-manifest
   add(result.body.includes('Birth Chart') || result.body.includes('birth chart'), `[AI Discovery] ${path} omits birth-chart resource`);
 }
 
+for (const path of discoveryPaths) {
+  const result = await fetchPath(path);
+  add(result.status === 200, path + ' returned HTTP ' + result.status);
+  for (const reason of validateDiscovery(path, result.body, result.headers.get('content-type'))) {
+    errors.push(path + ': ' + reason);
+  }
+}
+const factSheet = await fetchPath('/ai-fact-sheet.json');
+add(factSheet.headers.get('content-type')?.includes('application/json'), 'Expected a JSON fact sheet');
+try { add(Object.keys(JSON.parse(factSheet.body)).length > 0, 'Public AI fact sheet is empty'); }
+catch { errors.push('Public AI fact sheet contains invalid JSON'); }
+
 const notFound = await fetchPath('/non-existent-random-page-12345');
 add(notFound.status === 404, `[404 Status] returned HTTP ${notFound.status}`);
 add(notFound.body.includes('noindex'), '[404 Robots] 404 page is missing noindex');
@@ -143,4 +156,4 @@ if (errors.length) {
   errors.forEach(error => console.error('  ', error));
   process.exit(1);
 }
-console.log('SEO verification passed for the current production app-router, sitemap, answer blocks and AI discovery manifests.');
+console.log('SEO verification passed for the current production analytics-router, sitemap, answer blocks and AI discovery manifests.');

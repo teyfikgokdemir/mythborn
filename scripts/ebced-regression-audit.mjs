@@ -101,6 +101,10 @@ for(const [personal,compare] of [
 ]){
  assert.ok(ebcedPath(personal),personal);
  assert.ok(ebcedPath(compare),compare);
+ const published = ebcedPage(compare,false);
+ for(const token of ['data-analysis-mode="compare"','id="comparison-next"','id="comparison-back"','id="second-person-container"']){
+   assert.ok(published.includes(token),compare+' is missing '+token);
+ }
  assert.doesNotMatch(ebcedPage(personal,true),/id="second-person-container"/);
  assert.match(ebcedPage(compare,true),/id="comparison-next"/);
  assert.match(ebcedPage(compare,true),/data-analysis-mode="compare"/);
@@ -108,6 +112,14 @@ for(const [personal,compare] of [
  assert.match(ebcedPage(compare,true),/id="comparison-back"/);
  assert.match(ebcedPage(personal,true),/noindex,\s*nofollow/);
 }
+// Guard the newer production consent presentation against stale draft PR #97 v3 styling.
+// This does not change cookie acceptance/rejection or tracking behavior.
+const analyticsRouterSource = readFileSync(new URL('../src/analytics-router.js', import.meta.url), 'utf8');
+assert.match(analyticsRouterSource, /const CONSENT_PRESENTATION_STYLE = \`<style id="mythborn-consent-design-v4">/);
+assert.match(analyticsRouterSource, /if\(!html\.includes\('mythborn-consent-design-v4'\)\)/);
+assert.doesNotMatch(analyticsRouterSource, /mythborn-consent-design-v3/, 'stale consent v3 style must not return');
+
+
 // 8b. Verify explanatory results and styled consent without changing consent actions.
 for (const feature of ['renderReadableExplanation','renderPlainSummary','EXPLAINED_METRICS','meaning-row','summaryMetric']) {
   assert.ok(src.includes(feature), 'missing explanation: '+feature);

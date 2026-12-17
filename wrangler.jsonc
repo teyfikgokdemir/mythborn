@@ -6,6 +6,9 @@
   "compatibility_date": "2026-07-20",
   "workers_dev": true,
   "preview_urls": false,
+  "version_metadata": {
+    "binding": "VERSION_METADATA"
+  },
   "vars": {
     "ENVIRONMENT": "production",
     "ADMIN_EMAILS": "tevfikgokdemir@gmail.com",

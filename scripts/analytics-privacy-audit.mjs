@@ -58,4 +58,53 @@ assert.match(staticPages, /anonymous|anonim/i,
 assert.match(staticPages, /consent|onay|rıza/i,
   'the public disclosure must distinguish consented analytics');
 
+function loadPageViewFixture(pathname) {
+  const tags = [];
+  const context = vm.createContext({
+    tags,
+    document: {
+      querySelector: () => null,
+      createElement: () => ({ dataset: {} }),
+      head: { appendChild: tag => tags.push(tag) },
+      title: 'Meditation and frequencies',
+    },
+    location: { pathname },
+  });
+  const firstLine = refinement.indexOf("  const GA4_ID=");
+  const lastLine = refinement.indexOf("  const loadGtm=");
+  vm.runInContext(`
+    const window = {};
+    ${refinement.match(/^  const locale=.*$/m)[0]}
+    ${refinement.slice(firstLine, lastLine)}
+    globalThis.measure = loadGa;
+    globalThis.googleCommands = () => window.dataLayer.map(args => Array.from(args));
+  `, context);
+  return { measure: context.measure, commands: context.googleCommands, tags };
+}
+
+for (const [pathname, locale] of [['/ebced','tr'], ['/en/meditation-and-frequencies','en'], ['/gr/ebced','el'], ['/es/ebced','es'], ['/ar/ebced','ar']]) {
+  for (const choices of [[false, false], [true, true, false, true], [false, true, true, false, true]]) {
+    const fixture = loadPageViewFixture(pathname);
+    for (const choice of choices) fixture.measure(choice);
+    const commands = fixture.commands();
+    assert.equal(fixture.tags.length, 1, 'load the Google library once per document');
+    const configs = commands.filter(([command]) => command === 'config');
+    assert.equal(configs.length, choices.includes(true) ? 2 : 1, 'Google Ads remains consent-gated');
+    assert.ok(configs.every(([, , settings]) => settings.send_page_view === false));
+
+    const views = commands.filter(([command, name]) => command === 'event' && name === 'page_view');
+    const expectedConsent = !choices[0] && choices.includes(true) ? ['denied', 'granted'] : [choices[0] ? 'granted' : 'denied'];
+    assert.deepEqual(Array.from(views, view => {
+      const consentUpdates = commands.slice(0, commands.indexOf(view)).filter(([command, name]) => command === 'consent' && name === 'update');
+      return consentUpdates.at(-1)[2].analytics_storage;
+    }), expectedConsent);
+    for (const [, , view] of views) {
+      assert.equal(view.send_to, configs[0][1], 'send each page view explicitly to GA4');
+      assert.equal(view.page_path, pathname);
+      assert.equal(view.page_title, 'Meditation and frequencies');
+      assert.equal(view.language, locale);
+    }
+  }
+}
+
 console.log('PASS Mythborn privacy-safe analytics wiring');
