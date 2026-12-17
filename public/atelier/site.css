@@ -1,0 +1,109 @@
+@font-face{font-family:Field;src:url(serif.woff2) format("woff2");font-display:swap;font-weight:500}
+@font-face{font-family:Field;src:url(italic.woff2) format("woff2");font-display:swap;font-weight:500;font-style:italic}
+body[data-photo]{--paper:#eeeae0;--forest:#0b1211;--champagne:#f1d6a2;--display:Field,Georgia,serif;background:var(--forest);color:#fffaf2}
+body[data-photo][dir=rtl],html[dir=rtl] body[data-photo]{--display:"Geeza Pro","Times New Roman",serif}
+[data-photo] .astro-shell,[data-photo] .mb27-home,[data-photo] .sanc-page{background:var(--forest)}
+[data-photo] #main-content :is(h1,h2,h3){font-family:var(--display)!important;font-weight:500!important;letter-spacing:-.025em;line-height:1.13;text-wrap:balance}
+[data-photo] #main-content :is(p,h1,h2,h3,button,a){overflow-wrap:anywhere}
+[data-photo] #main-content :is(section,article,form,div){min-inline-size:0}
+[data-photo] .astro-header{background:#0b1211f5;border-bottom:1px solid #ffffff26}
+[data-photo] .astro-brand-name{font-family:var(--display);letter-spacing:.16em}
+[data-photo] .astro-nav-desktop>a,[data-photo] .astro-nav-desktop summary{text-transform:none;font-size:14px;letter-spacing:normal}
+[data-photo=home] .astro-header{position:absolute;inset:0 0 auto;background:linear-gradient(#07151285,transparent);backdrop-filter:none;box-shadow:none}
+[data-photo=home] .mb27-hero{min-height:94svh!important;max-height:none!important;padding:130px 0 145px!important;isolation:isolate}
+[data-photo=home] .mb27-hero-inner{max-width:94vw!important}
+[data-photo=home] .mb27-hero-media img{opacity:1;object-position:55% 54%;filter:saturate(.77)}
+[data-photo=home] .mb27-hero-media:after{background:linear-gradient(#0814139e,#08141344 30%,#101b1b44 58%,#08131066 78%,#0b1211),radial-gradient(ellipse,#09121355,transparent 70%)}
+[data-photo=home] .mb27-hero-aura,[data-photo=home] .mb27-hero:before,[data-photo=home] .mb27-hero:after{display:none}
+[data-photo=home] #main-content h1.mb27-h1{font-size:clamp(40px,5.65vw,110px)!important;margin:20px auto 18px;max-width:none!important;line-height:1.08!important;color:#fffcf2;letter-spacing:-.04em;text-shadow:0 2px 20px #08141366}
+:lang(es) [data-photo=home] #main-content h1.mb27-h1,:lang(el) [data-photo=home] #main-content h1.mb27-h1{font-size:clamp(38px,4.65vw,95px)!important}
+[data-photo] h1 em{color:#ffe4b8;font-style:italic;font-weight:500}
+[data-photo=home] .mb27-lead{color:white!important;font-size:clamp(16px,1.24vw,22px);text-wrap:balance;margin:0 auto 32px}
+[data-photo=home] .mb27-hero-actions{margin:0;justify-content:center;align-items:center;flex-direction:row}
+[data-photo] .sanc-btn-gold,[data-photo] .sanc-btn-ghost,.photo-btn{border-radius:40px;padding:14px 24px;font:500 14px/1.5 Arial,sans-serif;letter-spacing:normal;text-transform:none;cursor:pointer}
+[data-photo] .sanc-btn-gold{background:var(--champagne);color:#14231e;box-shadow:none}
+[data-photo] .sanc-btn-ghost,.photo-btn{background:#14231e45;color:white;border:1px solid #ffffff69;backdrop-filter:blur(10px)}
+[data-photo] .photo-btn:hover{background:#414c47}
+.photo-bar,.photo-bar>div,.photo-play,.photo-choices,.photo-tools{display:flex;align-items:center;gap:14px}
+.photo-bar{position:absolute;inset:auto 5vw 44px;z-index:4;justify-content:space-between;color:white}
+.photo-bar button,.photo-choices button{color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.photo-bar .round{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff78;display:grid;place-items:center;font-size:19px;color:white}
+.photo-bar button:hover .round,.photo-bar button.round:hover{background:#ffffff26}
+.photo-play{text-align:start;font-size:15px}
+.photo-play small{display:block;letter-spacing:.15em;text-transform:uppercase;font:600 10px Arial;color:var(--champagne);margin-bottom:5px}
+.photo-bar .counter{font-size:13px;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.photo-bar .counter:after{content:"";display:inline-block;width:60px;margin-inline-start:12px;vertical-align:middle;height:1px;background:#fff7}
+[data-photo=home] .mb27-telemetry{margin:20px auto;flex-wrap:wrap}
+[data-photo=home] .mb27-card,.guides-elite-page .guide-hub-card{border:0;background:#15201e;box-shadow:none}
+[data-photo=home] .mb27-card img{object-fit:cover;object-position:center 40%}
+[data-photo] .sanc-hero-fullbleed .sanc-hero-bg{filter:none;opacity:1}
+[data-photo=sanctuary] .sanc-hero{min-height:460px;padding-block:64px!important}
+.photo-choices,.photo-tools{justify-content:center;flex-wrap:wrap;margin:24px auto 4px}
+.photo-choices button{width:92px;background:#091512a8;border:1px solid #fff6;border-radius:12px;padding:4px;color:white;font-size:12px}
+.photo-choices img{display:block;width:100%;height:58px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.photo-choices button[aria-pressed=true]{border-color:var(--champagne);color:var(--champagne)}
+[data-photo=sanctuary] #ses-mikseri .sanc-mixer{background:#10211fee;border-color:#ffffff25}
+[data-photo=sanctuary].photo-focus #ses-mikseri{position:fixed;inset:0;overflow:auto;background:linear-gradient(#071412bb,#071412ee),var(--view) center/cover;z-index:20000;padding:28px 0}
+body.photo-focus{overflow:hidden}
+.photo-focus #ses-mikseri .sanc-head{display:none}
+[data-photo=jung] .sanc-hero{display:grid;grid-template-columns:43% 1fr;text-align:start;background:var(--paper);min-height:0!important;max-height:none!important;padding:0!important}
+[data-photo=jung] .sanc-hero:before,[data-photo=jung] .sanc-hero:after{display:none}
+[data-photo=jung] .sanc-hero img.sanc-hero-bg{position:static;width:100%;height:100%;max-height:74svh;min-height:510px;object-position:center 36%;object-fit:cover;z-index:auto}
+[data-photo=jung] .sanc-hero .sanc-hero-content{padding:6vw;width:100%;text-align:start;color:#282822}
+[data-photo=jung] .sanc-hero :is(.sanc-eyebrow,em){color:#76512a!important}
+[data-photo=jung] .sanc-hero .sanc-lead{color:#504c43!important;text-shadow:none;margin-inline:0}
+[data-photo=jung] #main-content .sanc-hero .sanc-h1{font-size:clamp(46px,5.5vw,93px)!important;white-space:normal;color:#282822!important;text-shadow:none;background:none;-webkit-text-fill-color:currentColor}
+.photo-jump{display:inline-flex;background:#26332e;border-radius:40px;padding:14px 22px;color:white;margin-top:18px}
+.photo-credit{display:block;font:12px/1.6 Arial;color:inherit;margin-top:1rem}
+[data-photo=natal] .natal-stage-viewport{background:linear-gradient(90deg,#07102299,#050a16aa),url(9.webp) center/cover!important}
+[data-photo=synastry] #main-content .astro-hero{background:linear-gradient(#170c1966,#1b0d19aa),url(m20.webp) 50% 60%/cover!important;padding:86px 0!important}
+[data-photo=synastry] #main-content .astro-section{background:#190e13}
+[data-photo=synastry] .synastry-person-card{background:#2b1d22ed;border-color:#dfb69f55}
+[data-photo=ebced] #main-content .ebced-illustrated-hero{background:#21170f;border-color:#e9d2a036}
+[data-photo=ebced] #main-content .ebced-hero-art img{object-fit:cover;opacity:1}
+[data-photo=zodiac] #main-content .astro-hero,[data-photo=zodiac] #dossier{background:#101b1b!important}
+[data-photo=zodiac] .zodiac-dossier-card{background:transparent;box-shadow:none;border:0}
+[data-photo=zodiac] .zodiac-dossier-hero>div{flex:1;display:grid!important;grid-template-columns:1.1fr 1fr;gap:3vw!important}
+[data-photo=zodiac] .zodiac-dossier-hero>div>div>div{flex-wrap:wrap}
+.zodiac-photo{margin:0}
+.zodiac-photo img{width:100%;aspect-ratio:1.35;object-fit:cover;border-radius:8px}
+.zodiac-photo a{text-decoration:underline;color:inherit}
+[data-photo=guides] .guide-article-shell:not(.photo-dark){background:var(--paper);color:#292922}
+[data-photo=guides] .guide-article-shell:not(.photo-dark) :is(h2,h3,h4,p,li,blockquote,summary){color:#292922}
+[data-photo=guides] .guide-article-shell:not(.photo-dark) a{color:#714f29;text-decoration:underline}
+.photo-tools{margin:0 auto 22px}
+.photo-search{font:16px Arial;background:#ffffff0d;border:1px solid #fff5;border-radius:40px;color:white;padding:13px 22px;max-width:100%;width:380px}
+[data-photo] .photo-tools :is(button,input):focus-visible,.photo-bar button:focus-visible,.photo-choices button:focus-visible{outline:3px solid var(--champagne);outline-offset:4px}
+html[dir=rtl] [data-photo] #main-content :is(h1,h2,h3,small,em,.sanc-eyebrow){letter-spacing:normal!important;font-style:normal;line-height:1.45!important}
+@media(max-width:760px){
+ [data-photo=home] .mb27-hero{min-height:96svh!important;padding-block:110px 132px!important}
+ [data-photo=home] .mb27-hero-media img{object-position:58% center}
+ [data-photo=home] .mb27-hero-media:after{background:linear-gradient(#06111199,transparent 18%,#08141188 38%,#08141155 58%,#0a1313)}
+ [data-photo=home] #main-content h1.mb27-h1{font-size:clamp(34px,10.8vw,68px)!important;white-space:normal}
+ [data-photo=home] #main-content h1.mb27-h1 em{display:block}
+ :lang(es) [data-photo=home] #main-content h1.mb27-h1,:lang(el) [data-photo=home] #main-content h1.mb27-h1{font-size:clamp(29px,8.6vw,59px)!important}
+ [data-photo=home] .mb27-hero-actions a{width:auto;padding:12px 16px;font-size:13px}
+ .photo-bar{bottom:30px;gap:6px}.photo-bar>div,.photo-play{gap:8px}.photo-bar .round{height:39px;width:39px;flex-shrink:0}
+ .photo-bar .counter{display:none}.photo-play{font-size:13px}.photo-play small{font-size:9px}
+ [data-photo=jung] .sanc-hero{grid-template-columns:1fr}
+ [data-photo=jung] .sanc-hero img.sanc-hero-bg{height:48svh;min-height:320px}
+ [data-photo=jung] .sanc-hero .sanc-hero-content{text-align:center;padding:38px 6vw}
+ [data-photo=zodiac] .zodiac-dossier-hero>div{grid-template-columns:1fr}
+ [data-photo=zodiac] .zodiac-dossier-hero{flex-direction:column}
+ .photo-choices{gap:6px}.photo-choices button{width:28%;font-size:11px}
+ [data-photo] #main-content :is(h1,h2,h3,.sanc-lead,.mb27-lead){white-space:normal!important;text-wrap:balance}
+}
+[data-photo=jung] #main-content .sanc-hero{display:grid!important;background:#eeeae0!important;min-height:0!important}
+[data-photo=jung] #main-content .sanc-hero .sanc-hero-content{padding:5vw!important}
+[data-photo=jung] #main-content .sanc-hero .sanc-hero-content em{-webkit-text-fill-color:#76512a}
+[data-photo=guides] [data-guide-item][hidden]{display:none!important}
+[data-photo=ebced] picture{display:contents}
+[data-photo] .photo-choices img{max-width:100%}
+@media(max-width:760px){[data-photo=jung] #main-content .sanc-hero .sanc-hero-content{padding:40px 6vw!important}}
+[data-photo=zodiac] .zodiac-selector-scroll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;gap:8px}
+[data-photo=zodiac] .zodiac-pill-item{justify-content:center;padding:9px 2px;min-width:0;white-space:normal!important;text-align:center;overflow-wrap:anywhere}
+@media(max-width:850px){[data-photo=zodiac] .zodiac-selector-scroll{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:570px){[data-photo=zodiac] .zodiac-selector-scroll{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}[data-photo=zodiac] .zodiac-pill-item{font-size:11px;gap:4px;min-height:44px}}
+[data-photo=jung] #main-content .sanc-hero .sanc-eyebrow{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none;padding:0;line-height:1.65;color:#63441f!important}
+[data-photo=zodiac] .zodiac-pill-glyph{font-variant-emoji:text;color:#dcc098}
+[data-photo=zodiac] .zodiac-pill-item.is-active .zodiac-pill-glyph{color:inherit}

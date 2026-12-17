@@ -1,3 +1,4 @@
+import { photoCopy } from '../photography.js';
 // Mythborn 2027 — Unified Meditation & Studio Frequency Sanctuary (/meditasyon-ve-frekans)
 // Consolidates Meditation Rooms + 8 Real Studio Frequency Tracks (/audio/*.m4a) + Live Cymatics + Nature Layer
 import { renderReadingCuration } from './jung.js';
@@ -565,11 +566,12 @@ export const renderSanctuaryView = ({ locale = 'tr' } = {}) => {
   <div class="sanc-page" data-sanctuary-app>
     <!-- 1. Full-Bleed Vibrant Sanctuary Hero -->
     <section class="sanc-hero sanc-hero-fullbleed">
-      <img class="sanc-hero-bg" src="/images/sanctuary-hero-2027.jpg" alt="" width="1408" height="768" fetchpriority="high" decoding="async" aria-hidden="true">
+      <img class="sanc-hero-bg" src="/atelier/2.webp" alt="" width="1408" height="768" fetchpriority="high" decoding="async" aria-hidden="true">
       <div class="astro-container sanc-center sanc-hero-content">
         <span class="sanc-eyebrow">✦ ${c.eyebrow}</span>
         <h1 class="sanc-h1">${c.title}</h1>
         <p class="sanc-lead">${c.lead}</p>
+        <div class="photo-choices">${photoCopy(locale).scenes.map((label,i)=>`<button type="button" data-view><img loading="lazy" src="/atelier/${[2,5,12,6,4][i]}.webp" alt="">${label}</button>`).join('')}</div>
       </div>
     </section>
 
@@ -582,6 +584,7 @@ export const renderSanctuaryView = ({ locale = 'tr' } = {}) => {
           <p>${c.studioSub}</p>
         </div>
 
+        <div class="photo-tools"><button type="button" class="photo-btn" data-focus-mode="${photoCopy(locale).focus}" data-exit="${photoCopy(locale).exit}" aria-pressed="false">${photoCopy(locale).focus}</button></div>
         <div class="sanc-mixer" data-spotlight>
           <div class="sanc-cymatics-band">
             <div class="sanc-cymatics-wrap">

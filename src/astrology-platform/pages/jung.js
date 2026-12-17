@@ -1,3 +1,4 @@
+import { photoCopy } from '../photography.js';
 // Mythborn 2027 — Carl Gustav Jung Depth Psychology Monograph, Interactive Archetype & Shadow Mirror
 // Localized across tr, en, el, es, ar — Deep Night Indigo (#080b12) & Pale Moon Gold (#d6be92)
 
@@ -1074,11 +1075,13 @@ export const renderJungView = ({ locale = 'tr', sanctuaryHref = '/meditasyon-ve-
   <div class="sanc-page" data-jung-app>
     <!-- 1. Full-Bleed Vibrant Carl Jung Hero -->
     <section class="sanc-hero sanc-hero-fullbleed">
-      <img class="sanc-hero-bg" src="/images/jung-hero-2027.jpg" alt="" width="1408" height="768" fetchpriority="high" decoding="async" aria-hidden="true">
+      <img class="sanc-hero-bg" src="/atelier/portrait.webp" alt="" width="1408" height="768" fetchpriority="high" decoding="async" aria-hidden="true">
       <div class="astro-container sanc-center sanc-hero-content">
         <span class="sanc-eyebrow">✦ ${c.eyebrow}</span>
-        <h1 class="sanc-h1">${c.title}</h1>
+        <h1 class="sanc-h1">${photoCopy(locale).shadow}<br><em>${photoCopy(locale).closer}</em></h1>
         <p class="sanc-lead">${c.lead}</p>
+        <a class="photo-jump" href="#golge-protokolu">${photoCopy(locale).exercises} ↓</a>
+        <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:ETH-BIB-Jung,_Carl_Gustav_(1875-1961)-Portrait-Portr_14163_(cropped).tif">ETH-Bibliothek Zürich · Portr 14163 ↗</a>
       </div>
     </section>
 
@@ -1255,6 +1258,7 @@ export const renderJungView = ({ locale = 'tr', sanctuaryHref = '/meditasyon-ve-
             </div>
             <div class="sanc-btn-row">
               <button type="submit" class="sanc-btn-gold">${c.sync.saveBtn}</button>
+              <button type="button" class="photo-btn" data-download-note>${photoCopy(locale).download} ↓</button>
               <button type="button" class="sanc-btn-ghost" data-sync-clear>${c.sync.clearBtn}</button>
             </div>
           </form>

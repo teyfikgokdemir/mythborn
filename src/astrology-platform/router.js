@@ -84,7 +84,7 @@ export const stripLegacyNatalQuery = (url, method) => {
   } });
 };
 
-const handleNatalPost = async (request, env) => {
+const handleChartPost = async (request, env, keys = natalFields) => {
   const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (type !== 'application/x-www-form-urlencoded') return natalError(415);
   if (Number(request.headers.get('content-length')) > maxNatalBodyBytes) return natalError(413);
@@ -109,8 +109,8 @@ const handleNatalPost = async (request, env) => {
     return natalError(400);
   }
   const fields = new URLSearchParams(body);
-  if (natalFields.some(key => fields.getAll(key).length > 1)) return natalError(400);
-  const natalInput = Object.fromEntries(natalFields.map(key => [key, fields.get(key) ?? '']));
+  if (keys.some(key => fields.getAll(key).length > 1)) return natalError(400);
+  const natalInput = Object.fromEntries(keys.map(key => [key, fields.get(key) ?? '']));
   return handleAstrologyRequest(request, env, natalInput);
 };
 
@@ -139,9 +139,13 @@ export const handleAstrologyRequest = (request, env, natalInput = null) => {
   if (routeKey === 'natal') {
     const legacy = stripLegacyNatalQuery(url, request.method);
     if (legacy) return legacy;
-    if (request.method === 'POST' && !natalInput) return handleNatalPost(request, env);
+    if (request.method === 'POST' && !natalInput) return handleChartPost(request, env);
     if (!['GET', 'HEAD', 'POST'].includes(request.method)) return natalError(405);
   }
+  if (routeKey === 'synastry' && request.method === 'POST' && !natalInput) {
+    return handleChartPost(request, env, ['p1_date','p1_time','p1_city','p2_date','p2_time','p2_city']);
+  }
+  const isPairResult = routeKey === 'synastry' && (request.method === 'POST' || url.searchParams.has('p1_date'));
   const isNatalResult = routeKey === 'natal' && request.method === 'POST';
   const t = ASTROLOGY_LOCALES[locale] || ASTROLOGY_LOCALES.tr;
   const isPreview = env?.ENVIRONMENT === 'preview';
@@ -202,7 +206,7 @@ export const handleAstrologyRequest = (request, env, natalInput = null) => {
       description = t.sections.skySub;
       break;
     case 'synastry':
-      contentHtml = renderSynastryView({ locale, searchParams });
+      contentHtml = renderSynastryView({ locale, searchParams: natalInput ?? searchParams });
       title = ({tr:'Sinastri ve Çift Haritası Uyumu',en:'Synastry and Birth Chart Compatibility',el:'Συναστρία και Συμβατότητα Γενέθλιων Χαρτών',es:'Sinastría y Compatibilidad de Cartas Natales',ar:'التوافق الفلكي ومقارنة خرائط الميلاد'})[locale];
       description = ({tr:'İki harita arası ilişki ve uyum dinamikleri.',en:'Compare two birth charts to explore symbolic relationship dynamics.',el:'Συγκρίνετε δύο γενέθλιους χάρτες για να εξερευνήσετε συμβολικά τη δυναμική μιας σχέσης.',es:'Compara dos cartas natales para explorar dinámicas simbólicas de pareja.',ar:'قارن بين خريطتي ميلاد لاستكشاف ديناميكيات العلاقة بصورة رمزية.'})[locale];
       break;
@@ -246,19 +250,22 @@ export const handleAstrologyRequest = (request, env, natalInput = null) => {
     title,
     description,
     contentHtml,
-    isPreview: isPreview || isNatalResult,
+    isPreview: isPreview || isNatalResult || isPairResult,
     canonicalUrl: `https://mythborn.co${canonicalPath}`,
+    customLangUrls: routeKey.startsWith('guide:') ? Object.fromEntries(
+      ['tr','en','el','es','ar'].map(code => [code, getRouteHref(code,'guides') + '/' + routeKey.slice(6)])
+    ) : null,
     faqItems
   });
 
   const headers = {
     'content-type': 'text/html; charset=utf-8',
     'content-language': t.lang,
-    'cache-control': isNatalResult ? 'private, no-store' : isPreview ? 'no-store' : 'public, max-age=120'
+    'cache-control': (isNatalResult || isPairResult) ? 'private, no-store' : isPreview ? 'no-store' : 'public, max-age=120'
   };
 
-  if (routeKey === 'natal') headers['referrer-policy'] = 'no-referrer';
-  if (isPreview || isNatalResult) {
+  if (routeKey === 'natal' || isPairResult) headers['referrer-policy'] = 'no-referrer';
+  if (isPreview || isNatalResult || isPairResult) {
     headers['x-robots-tag'] = 'noindex, nofollow';
   }
 
