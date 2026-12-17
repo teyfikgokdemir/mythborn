@@ -1599,26 +1599,38 @@ html[dir="rtl"] .astro-footer-col ul li a:hover {
 
 /* Luxury Disclaimer Card */
 .astro-footer-disclaimer-card {
-  padding: 18px 24px;
+  padding: 14px 12px;
   background: rgba(10, 14, 26, 0.8);
   border: 1px solid rgba(212, 175, 55, 0.22);
   border-radius: 12px;
   margin-bottom: 32px;
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  gap: 10px;
 }
 .astro-footer-disclaimer-icon {
   font-size: 16px;
   color: var(--gold);
   flex-shrink: 0;
-  margin-top: 2px;
+  line-height: 1;
 }
 .astro-footer-disclaimer-card p {
-  font-size: 12px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+  font-size: 11px;
+  text-align: center;
   line-height: 1.65;
   color: var(--dim);
   margin: 0;
+}
+
+@media (min-width: 1200px) {
+  .astro-footer-disclaimer-card p:lang(tr) {
+    letter-spacing: -0.25px;
+  }
 }
 
 /* Bottom Bar */
