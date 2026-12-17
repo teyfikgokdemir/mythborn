@@ -493,7 +493,7 @@ export const renderAstrologyLayout = ({
         <!-- Refined Ethical & Legal Disclaimer Box -->
         <div class="astro-footer-disclaimer-card">
           <span class="astro-footer-disclaimer-icon" aria-hidden="true">✦</span>
-          <p>${safe(t.disclaimer)}</p>
+          <p tabindex="0">${safe(t.disclaimer)}</p>
         </div>
 
         <!-- Haute Horlogerie Bottom Bar -->
