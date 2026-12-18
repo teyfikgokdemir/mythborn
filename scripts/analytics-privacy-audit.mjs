@@ -46,8 +46,10 @@ assert.doesNotMatch(refinement, /ga-disable-/,
   'rejection must retain denied cookieless GA measurement rather than disabling GA');
 assert.match(refinement, /if\(analytics&&!adsConfigured\)/,
   'Google Ads configuration must remain gated behind analytics consent');
-assert.match(refinement, /if\(analytics\)\{scheduleAnalytics\(true\);loadSourceBeacon\(\);\}/,
+assert.match(refinement, /if\(analytics\)\{loadGa\(true\);scheduleAnalytics\(true\);loadSourceBeacon\(\);\}/,
   'GTM, attribution and conversion beacons must remain consent gated');
+assert.match(refinement, /if\(currentConsent\?\.analytics\)\{loadGa\(true\);scheduleAnalytics\(true\);/,
+  'queue the initial GA4 page view immediately for returning consented users');
 assert.match(refinement, /applyClarityConsent\(analytics\)/,
   'Clarity Consent V2 must follow the explicit recording choice');
 
@@ -93,7 +95,11 @@ for (const [pathname, locale] of [['/ebced','tr'], ['/en/meditation-and-frequenc
     assert.ok(configs.every(([, , settings]) => settings.send_page_view === false));
 
     const views = commands.filter(([command, name]) => command === 'event' && name === 'page_view');
-    const expectedConsent = !choices[0] && choices.includes(true) ? ['denied', 'granted'] : [choices[0] ? 'granted' : 'denied'];
+    const expectedConsent = [choices[0] ? 'granted' : 'denied'];
+    assert.equal(views.length, 1, 'never dispatch an extra page_view after a same-document consent change');
+    const consentUpdates = commands.filter(([command, name]) => command === 'consent' && name === 'update');
+    assert.equal(consentUpdates.at(-1)[2].analytics_storage, choices.at(-1) ? 'granted' : 'denied');
+    assert.ok(consentUpdates.every(([, , settings]) => ['ad_storage', 'ad_user_data', 'ad_personalization'].every(key => settings[key] === 'denied')));
     assert.deepEqual(Array.from(views, view => {
       const consentUpdates = commands.slice(0, commands.indexOf(view)).filter(([command, name]) => command === 'consent' && name === 'update');
       return consentUpdates.at(-1)[2].analytics_storage;
