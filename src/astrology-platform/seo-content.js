@@ -1,6 +1,5 @@
 // Mythborn SEO and AI-answer content helpers.
 import { getRouteHref } from './layout.js';
-import { ASTROLOGY_LOCALES } from './i18n.js';
 
 const labels = {
   tr: {
@@ -13,10 +12,10 @@ const labels = {
     glossary: 'Astroloji sözlüğünü oku',
     learning: 'Astrolojiyi öğren',
     questions: [
-      'Mythborn doğum haritasını nasıl hesaplar?',
-      'Astronomi ile astrolojik yorum arasındaki fark nedir?',
-      'Mythborn tıbbi veya finansal tavsiye verir mi?',
-      'Doğum bilgilerim nasıl korunur?'
+      { id: 'calculation', question: 'Mythborn doğum haritasını nasıl hesaplar?' },
+      { id: 'astronomy-vs-interpretation', question: 'Astronomi ile astrolojik yorum arasındaki fark nedir?' },
+      { id: 'medical-financial-advice', question: 'Mythborn tıbbi veya finansal tavsiye verir mi?' },
+      { id: 'birth-data-privacy', question: 'Doğum bilgilerim nasıl korunur?' }
     ]
   },
   en: {
@@ -29,10 +28,10 @@ const labels = {
     glossary: 'Read the astrology glossary',
     learning: 'Learn astrology',
     questions: [
-      'How does Mythborn calculate a birth chart?',
-      'What is the difference between astronomy and astrological interpretation?',
-      'Does Mythborn provide medical or financial advice?',
-      'How does Mythborn protect birth data?'
+      { id: 'calculation', question: 'How does Mythborn calculate a birth chart?' },
+      { id: 'astronomy-vs-interpretation', question: 'What is the difference between astronomy and astrological interpretation?' },
+      { id: 'medical-financial-advice', question: 'Does Mythborn provide medical or financial advice?' },
+      { id: 'birth-data-privacy', question: 'How does Mythborn protect birth data?' }
     ]
   },
   el: {
@@ -45,10 +44,10 @@ const labels = {
     glossary: 'Διαβάστε το λεξικό αστρολογίας',
     learning: 'Μάθετε αστρολογία',
     questions: [
-      'Πώς υπολογίζει το Mythborn έναν γενέθλιο χάρτη;',
-      'Ποια είναι η διαφορά μεταξύ αστρονομίας και συμβολικής ερμηνείας;',
-      'Παρέχει το Mythborn ιατρικές ή οικονομικές συμβουλές;',
-      'Πώς προστατεύει το Mythborn τα δεδομένα γέννησης;'
+      { id: 'calculation', question: 'Πώς υπολογίζει το Mythborn έναν γενέθλιο χάρτη;' },
+      { id: 'astronomy-vs-interpretation', question: 'Ποια είναι η διαφορά μεταξύ αστρονομίας και συμβολικής ερμηνείας;' },
+      { id: 'medical-financial-advice', question: 'Παρέχει το Mythborn ιατρικές ή οικονομικές συμβουλές;' },
+      { id: 'birth-data-privacy', question: 'Πώς προστατεύει το Mythborn τα δεδομένα γέννησης;' }
     ]
   },
   es: {
@@ -61,10 +60,10 @@ const labels = {
     glossary: 'Leer el glosario astrológico',
     learning: 'Aprender astrología',
     questions: [
-      '¿Cómo calcula Mythborn una carta natal?',
-      '¿Cuál es la diferencia entre astronomía e interpretación astrológica?',
-      '¿Ofrece Mythborn consejos médicos o financieros?',
-      '¿Cómo protege Mythborn los datos de nacimiento?'
+      { id: 'calculation', question: '¿Cómo calcula Mythborn una carta natal?' },
+      { id: 'astronomy-vs-interpretation', question: '¿Cuál es la diferencia entre astronomía e interpretación astrológica?' },
+      { id: 'medical-financial-advice', question: '¿Ofrece Mythborn consejos médicos o financieros?' },
+      { id: 'birth-data-privacy', question: '¿Cómo protege Mythborn los datos de nacimiento?' }
     ]
   },
   ar: {
@@ -77,10 +76,10 @@ const labels = {
     glossary: 'اقرأ قاموس الفلك',
     learning: 'تعلّم علم التنجيم',
     questions: [
-      'كيف تحسب Mythborn خريطة الميلاد؟',
-      'ما الفرق بين علم الفلك والتفسير الرمزي؟',
-      'هل تقدم Mythborn نصائح طبية أو مالية؟',
-      'كيف تحمي Mythborn بيانات الميلاد؟'
+      { id: 'calculation', question: 'كيف تحسب Mythborn خريطة الميلاد؟' },
+      { id: 'astronomy-vs-interpretation', question: 'ما الفرق بين علم الفلك والتفسير الرمزي؟' },
+      { id: 'medical-financial-advice', question: 'هل تقدم Mythborn نصائح طبية أو مالية؟' },
+      { id: 'birth-data-privacy', question: 'كيف تحمي Mythborn بيانات الميلاد؟' }
     ]
   }
 };
@@ -91,30 +90,43 @@ const escapeHtml = (value = '') => String(value)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-export const getApproachFaqItems = ({ locale = 'tr' } = {}) => {
-  const loc = labels[locale] ? locale : 'tr';
-  const t = ASTROLOGY_LOCALES[loc] || ASTROLOGY_LOCALES.tr;
-  const answers = [
-    t.hero.lead,
-    t.sections.ethicsSub,
-    t.disclaimer,
-    t.sections.ethicsSub
-  ];
-  return labels[loc].questions.map((question, index) => ({
+const normalizeApproachLocale = (locale = 'tr') => {
+  const mapped = locale === 'gr' ? 'el' : locale;
+  return labels[mapped] ? mapped : 'tr';
+};
+
+const splitFirstSentence = (text = '') => {
+  const boundary = text.indexOf('. ');
+  if (boundary === -1) return [text, text];
+  return [text.slice(0, boundary + 1).trim(), text.slice(boundary + 2).trim()];
+};
+
+export const getApproachFaqItems = ({ locale = 'tr', content } = {}) => {
+  const loc = normalizeApproachLocale(locale);
+  const sections = content?.[loc]?.sections || content?.tr?.sections || [];
+  const sectionsById = Object.fromEntries(
+    sections.filter((section) => section?.id).map((section) => [section.id, section.p])
+  );
+  const methodologyText = sectionsById.methodology || '';
+  const [calculationAnswer, interpretationAnswer] = splitFirstSentence(methodologyText);
+  const answersById = {
+    calculation: calculationAnswer,
+    'astronomy-vs-interpretation': interpretationAnswer || methodologyText,
+    'medical-financial-advice': sectionsById.ethics || '',
+    'birth-data-privacy': sectionsById.privacy || ''
+  };
+  return labels[loc].questions.map(({ id, question }) => ({
+    id,
     question,
-    answer: answers[index] || ''
+    answer: answersById[id] || ''
   }));
 };
 
 export const getApproachSeo = ({ locale = 'tr', content, routeHref }) => {
-  const loc = labels[locale] ? locale : 'tr';
+  const loc = normalizeApproachLocale(locale);
   const l = labels[loc];
   const sections = content[loc]?.sections || content.tr.sections;
-  const answers = sections.map(section => section.p);
-  const faqItems = l.questions.map((question, index) => ({
-    question,
-    answer: answers[index] || ''
-  }));
+  const faqItems = getApproachFaqItems({ locale: loc, content });
 
   const related = [
     `<a href="${routeHref('natal')}">${escapeHtml(l.birthChart)}</a>`,
