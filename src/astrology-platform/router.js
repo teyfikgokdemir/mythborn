@@ -7,7 +7,7 @@ import { renderNatalChartView } from './pages/natal-chart.js';
 import { renderZodiacIndexView } from './pages/zodiac.js';
 import { renderSkyCalendarView } from './pages/sky-calendar.js';
 import { renderSynastryView } from './pages/synastry.js';
-import { renderApproachView } from './pages/approach.js';
+import { renderApproachView, APPROACH_CONTENT } from './pages/approach.js';
 import { renderSanctuaryView, getSanctuaryFaqItems } from './pages/sanctuary.js';
 import { renderJungView, getJungFaqItems } from './pages/jung.js';
 import { GUIDE_SLUGS, getGuideBySlug, getGuideFaqItems, renderGuidesHubView, renderGuideArticleView } from './pages/guides.js';
@@ -214,7 +214,7 @@ export const handleAstrologyRequest = (request, env, natalInput = null) => {
       contentHtml = renderApproachView({ locale });
       title = ({ tr: 'Yöntem, Etik İlkeler ve Sınırlarımız', en: 'Methodology, Ethics and Boundaries', el: 'Μεθοδολογία, Ηθική και Όρια', es: 'Metodología, Ética y Límites', ar: 'المنهج والأخلاقيات والحدود' }[locale] || 'Methodology, Ethics and Boundaries');
       description = ({ tr: 'Matematiksel kesinlik, açık astronomi ve determinizmin reddi.', en: 'How Mythborn calculates astronomical positions and presents astrology as symbolic, non-deterministic reflection.', el: 'Η μεθοδολογία, τα ηθικά όρια και η συμβολική προσέγγιση του Mythborn.', es: 'La metodología, los límites éticos y el enfoque simbólico de Mythborn.', ar: 'منهجية Mythborn وحدودها الأخلاقية ونهجها الرمزي.' }[locale] || t.hero.lead);
-      faqItems = getApproachFaqItems({ locale });
+      faqItems = getApproachFaqItems({ locale, content: APPROACH_CONTENT });
       break;
     case 'contact':
       contentHtml = renderContactView({ locale });
