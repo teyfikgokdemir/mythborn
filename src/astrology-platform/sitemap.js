@@ -7,6 +7,7 @@ export const ASTROLOGY_SITEMAP_ROUTES = [
   'sanctuary',
   'jung',
   'guides',
+  'ebced',
   'natal',
   'zodiac',
   'calendar',
@@ -18,6 +19,7 @@ export const ASTROLOGY_SITEMAP_ROUTES = [
 export function generateAstrologySitemapEntries(origin = 'https://mythborn.co') {
   const locales = ['tr', 'en', 'el', 'es', 'ar'];
   let xml = '';
+  // Omit lastmod until an accurate, route-specific significant modification date is available.
 
   for (const routeKey of ASTROLOGY_SITEMAP_ROUTES) {
     const defaultUrl = `${origin}${getRouteHref('tr', routeKey)}`;
@@ -31,7 +33,7 @@ export function generateAstrologySitemapEntries(origin = 'https://mythborn.co') 
 
     for (const loc of locales) {
       const locUrl = `${origin}${getRouteHref(loc, routeKey)}`;
-      xml += `<url><loc>${locUrl}</loc><lastmod>2026-11-20</lastmod>${alts}</url>`;
+      xml += `<url><loc>${locUrl}</loc>${alts}</url>`;
     }
   }
 
@@ -47,7 +49,7 @@ export function generateAstrologySitemapEntries(origin = 'https://mythborn.co') 
 
     for (const loc of locales) {
       const locUrl = `${origin}${getRouteHref(loc, 'guides')}/${slug}`;
-      xml += `<url><loc>${locUrl}</loc><lastmod>2026-11-20</lastmod>${alts}</url>`;
+      xml += `<url><loc>${locUrl}</loc>${alts}</url>`;
     }
   }
 

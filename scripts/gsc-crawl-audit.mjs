@@ -29,8 +29,25 @@ const homes = [['tr', '/'], ['en', '/en'], ['el', '/gr'], ['es', '/es'], ['ar', 
 for (const [, route] of homes.slice(0, -1)) {
   const entry = entries[urls.indexOf(origin + route)];
   assert.ok(entry, 'Missing homepage: ' + route);
-  assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.ok(!entry.includes("<lastmod>") || /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(entry), "If supplied, lastmod must use YYYY-MM-DD");
   for (const [lang, path] of homes)
     assert.ok(entry.includes('hreflang="' + lang + '" href="' + origin + path + '"'), 'Missing alternate: ' + lang + ' for ' + route);
+}
+const ebced = [['tr', '/ebced'], ['en', '/en/ebced'], ['el', '/gr/ebced'], ['es', '/es/ebced'], ['ar', '/ar/ebced'], ['x-default', '/ebced']];
+const ebcedUrls = urls.filter(url => /\/ebced(?:\/|\?|$)/.test(url));
+assert.deepEqual(ebcedUrls.sort(), ebced.slice(0, -1).map(([, path]) => origin + path).sort(), 'Exactly five canonical Ebced landing URLs');
+for (const [, route] of ebced.slice(0, -1)) {
+  const url = origin + route;
+  const entry = entries[urls.indexOf(url)];
+  assert.ok(entry, 'Missing Ebced landing: ' + route);
+  for (const [lang, path] of ebced)
+    assert.ok(entry.includes('hreflang="' + lang + '" href="' + origin + path + '"'), 'Missing Ebced alternate: ' + lang + ' for ' + route);
+  const page = await fetchPath(route);
+  assert.equal(page.status, 200, 'Non-200 Ebced route: ' + route);
+  const html = await page.text();
+  assert.ok(html.includes('<link rel="canonical" href="' + url + '"'), 'Missing self-canonical: ' + route);
+  assert.ok(!/name="robots" content="[^"]*noindex/i.test(html), 'Noindex Ebced route: ' + route);
+  for (const [lang, path] of ebced)
+    assert.ok(html.includes('hreflang="' + lang + '" href="' + origin + path + '"'), 'Missing live HTML alternate: ' + lang + ' for ' + route);
 }
 console.log('GSC crawl audit: valid robots.txt and ' + urls.length + ' unique sitemap URLs; five localized homepages preserved.');

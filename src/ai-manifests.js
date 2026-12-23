@@ -454,5 +454,5 @@ export const VIDEO_SITEMAP_XML = '<?xml version="1.0" encoding="UTF-8"?><urlset 
 export const generateSiteSitemapEntries = () => {
   const locales = [['tr', '/'], ['en', '/en'], ['el', '/gr'], ['es', '/es'], ['ar', '/ar']];
   const alternatives = locales.map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${SITE}${path}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
-  return locales.map(([, path]) => `<url><loc>${SITE}${path}</loc><lastmod>2026-11-21</lastmod>${alternatives}</url>`).join('');
+  return locales.map(([, path]) => `<url><loc>${SITE}${path}</loc>${alternatives}</url>`).join('');
 };
