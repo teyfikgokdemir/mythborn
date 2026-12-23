@@ -24,6 +24,7 @@ import {ebcedPath,ebcedPage} from './ebced-page.js';
 import {frequencyPrototypePath,frequencyPrototypePage} from './frequency-prototype.js';
 import {handleAstrologyRequest,isAstrologyPlatformPath} from './astrology-platform/router.js';
 import {generateAstrologySitemapEntries} from './astrology-platform/sitemap.js';
+import {generateEditorialSitemapEntries} from './editorial-sitemap.js';
 import {
   LLMS_TEXT,
   LLMS_FULL_TEXT,
@@ -136,7 +137,7 @@ export default {
     if(incoming.pathname==='/ai-fact-sheet.json')return new Response(AI_FACT_SHEET_JSON,{headers:aiJsonHeaders});
     if(incoming.pathname==='/sitemap-video.xml')return new Response(VIDEO_SITEMAP_XML,{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=3600, stale-while-revalidate=86400','access-control-allow-origin':'*'}});
     if(incoming.pathname==='/sitemap.xml'){
-      const fullXml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${generateSiteSitemapEntries()}${culturalSitemapEntries()}${generateAstrologySitemapEntries(SITE)}</urlset>`;
+      const fullXml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${generateSiteSitemapEntries()}${culturalSitemapEntries()}${generateAstrologySitemapEntries(SITE)}${generateEditorialSitemapEntries(SITE)}</urlset>`;
       return new Response(fullXml,{status:200,headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=60, s-maxage=60, must-revalidate','access-control-allow-origin':'*','x-content-type-options':'nosniff'}});
     }
     const accessState=premiumState(env,new Date());

@@ -19,6 +19,7 @@ Mythborn is an independent multilingual sanctuary uniting Carl Gustav Jung depth
 - ${SITE}/en/sky-calendar — Live lunar phases and illumination
 - ${SITE}/en/zodiac-signs — 12 zodiac archetype dossiers
 - ${SITE}/en/approach — Methodology, open astronomy and ethical boundaries
+- ${SITE}/en/blog — Published editorial guides on astrology, Tarot and sky events; symbolic interpretation and educational context.
 - ${SITE}/en/contact — Direct mailto contact (zero form tracking)
 
 ## Ethical Policy
@@ -29,6 +30,7 @@ Educational and personal self-reflection only; never medical advice, clinical ps
 - ${SITE}/gr/dialogismos-kai-sychnotites — 8 στούντιο ηχογραφήσεις συχνοτήτων (432–963 Hz, Alpha 10 Hz) και 4 δωμάτια διαλογισμού.
 - ${SITE}/gr/jung — Βάθος ψυχολογίας Carl Jung, αρχέτυπα, σκιά και ιδιωτικό ημερολόγιο συγχρονικότητας.
 - ${SITE}/gr/odigoi — Εκπαιδευτικοί οδηγοί για ενσυνείδητη ζωή, Νόμο Συντονισμού και διαλογισμό.
+- ${SITE}/gr/blog — Δημοσιευμένοι εκπαιδευτικοί οδηγοί για την αστρολογία, το Ταρώ και τον ουρανό.
 - ${SITE}/gr/genethlios-chartis — Αστρονομικός γενέθλιος χάρτης με ανοιχτό κώδικα.
 `,
   es: `# Mythborn — Santuario de Consciencia, Carl Jung, Meditación y Frecuencias
@@ -36,6 +38,7 @@ Educational and personal self-reflection only; never medical advice, clinical ps
 - ${SITE}/es/meditacion-y-frecuencias — 8 pistas de estudio (432–963 Hz, Alpha 10 Hz), cimática en vivo y 4 salas de meditación.
 - ${SITE}/es/jung — Psicología profunda de Carl Jung, arquetipos, sombra y diario local de sincronicidad.
 - ${SITE}/es/guias — Guías educativas sobre la Ley de Resonancia, vida consciente y meditación.
+- ${SITE}/es/blog — Guías editoriales publicadas sobre astrología, Tarot y eventos del cielo.
 - ${SITE}/es/carta-natal — Carta natal astronómica de código abierto.
 `,
   ar: `# Mythborn — ملاذ الوعي وكارل يونغ والتأمل والترددات
