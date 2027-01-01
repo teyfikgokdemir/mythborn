@@ -269,8 +269,9 @@ export const renderAstrologyLayout = ({
   <meta name="twitter:description" content="${pageDesc}">
   <meta name="twitter:image" content="${shareImage}">
   <link rel="icon" type="image/svg+xml" href="/assets/astrology/mythborn-symbol.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">`;
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/pwa-app-180.png">
+  <link rel="manifest" href="/site.webmanifest">
+  ${['home','sanctuary','jung','guides','zodiac','calendar','approach','kvkk','privacy','terms','cookies'].includes(currentRouteKey) ? '<script src="/pwa-register.js" defer></script>' : ''} `;
 
   // Rich Schema.org Structured Data Graph (AEO / GEO / SEO)
   const schemaGraph = {

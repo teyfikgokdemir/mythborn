@@ -25,5 +25,16 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Run platform audit
         run: npm run check
+      - name: PWA privacy and render tests
+        run: node scripts/pwa-audit.mjs
+      - name: Install isolated PWA browsers
+        run: |
+          mkdir -p "$RUNNER_TEMP/mythborn-pwa"
+          npm install --prefix "$RUNNER_TEMP/mythborn-pwa" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/mythborn-pwa/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Check PWA in Chromium and WebKit on isolated Worker renderer
+        env:
+          MYTHBORN_PWA_PLAYWRIGHT: ${{ runner.temp }}/mythborn-pwa/node_modules/playwright
+        run: node scripts/pwa-browser-audit.mjs
       - name: Build Worker (dry run)
         run: npm run build
